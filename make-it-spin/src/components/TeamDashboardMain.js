@@ -1,4 +1,5 @@
 import React from "react";
+import myData from "../TeamMembers.json";
 
 function TeamDashboardMain({start_date, end_date}) {
     return(
@@ -9,6 +10,7 @@ function TeamDashboardMain({start_date, end_date}) {
             <p>
                 End date: {end_date}
             </p>
+            <TeamMembers/>
         </div>
     )
 }
@@ -16,7 +18,9 @@ function TeamDashboardMain({start_date, end_date}) {
 function TeamMembers(){
     return(
         <div>
-            
+            {myData.map((member, index) => (
+                <p key={index}>{member.name}</p>
+            ))}
         </div>
     )
 }
