@@ -1,0 +1,27 @@
+table {
+    border-collapse: collapse;
+    border: 2px solid rgb(145, 32, 32);
+    font-family: sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+}
+thead,
+tfoot {
+    background-color: rgb(32, 108, 141);
+}
+th,
+td {
+    border: 1px solid rgb(87, 38, 38);
+    padding: 8px 10px;
+}
+tbody > tr:nth-of-type(even) {
+    background-color: rgb(31, 47, 112);
+}
+  
+tfoot th {
+    text-align: right;
+}
+  
+tfoot td {
+    font-weight: bold;
+}
