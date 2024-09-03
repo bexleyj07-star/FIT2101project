@@ -11,6 +11,10 @@ const TeamMemberPage = () => {
         { initials: 'YX', name: 'Yiyou Xu', color: '#ffeb3b' }
     ]);
 
+    const [teamName, setTeamName] = useState("Team Name");
+    const [teamDescription, setTeamDescription] = useState("Team description goes here. Team description goes here. Team description goes here.");
+    const [isEditing, setIsEditing] = useState(false);
+
     const addMember = () => {
         const newMember = { initials: 'XX', name: 'New Member', color: '#4caf50' };
         setMembers([...members, newMember]);
@@ -20,12 +24,44 @@ const TeamMemberPage = () => {
         setMembers(members.filter((_, index) => index !== indexToRemove));
     };
 
+    const toggleEdit = () => {
+        setIsEditing(!isEditing);
+    };
+
+    const handleNameChange = (e) => {
+        setTeamName(e.target.value);
+    };
+
+    const handleDescriptionChange = (e) => {
+        setTeamDescription(e.target.value);
+    };
+
     return (
         <div className="container">
-            <h1 className="header">Team Name</h1>
-            <p className="description">
-                Team description goes here. Team description goes here. Team description goes here.
-            </p>
+            <div className="header-container">
+                {isEditing ? (
+                    <>
+                        <input 
+                            type="text" 
+                            value={teamName} 
+                            onChange={handleNameChange} 
+                            className="inputField"
+                        />
+                        <textarea 
+                            value={teamDescription} 
+                            onChange={handleDescriptionChange} 
+                            className="textareaField"
+                        />
+                        <button className="saveButton" onClick={toggleEdit}>Save</button>
+                    </>
+                ) : (
+                    <>
+                        <h1 className="header">{teamName}</h1>
+                        <p className="description">{teamDescription}</p>
+                        <button className="editButton" onClick={toggleEdit}>Edit</button>
+                    </>
+                )}
+            </div>
             <button className="addButton" onClick={addMember}>Add people</button>
             <ul className="memberList">
                 {members.map((member, index) => (
