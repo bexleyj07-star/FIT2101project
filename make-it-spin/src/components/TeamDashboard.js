@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import TeamDashboardMain from './TeamDashboardMain';
 
 function TeamDashboard() {
     return(
@@ -8,16 +9,9 @@ function TeamDashboard() {
     );
 }
 
-function TestPage() {
-    return(
-        <p>
-            this works
-        </p>
-    )
-}
-
 function EnterDateRange() {
     const [submitted, setSubmitted] = useState(false);
+    const [dates, setDates] = useState({start_date: '', end_date: ''})
 
     function handleDate(e){
         e.preventDefault();
@@ -28,15 +22,14 @@ function EnterDateRange() {
         const start_date = formData.get("start_date");
         const end_date = formData.get("end_date");
 
-        console.log(start_date);
-        console.log(end_date);
+        setDates({start_date,end_date});
 
         setSubmitted(true);
     }
 
     if (submitted){
         return(
-            <TestPage/>
+            <TeamDashboardMain start_date={dates.start_date} end_date={dates.end_date}/>
         );
     }
     
