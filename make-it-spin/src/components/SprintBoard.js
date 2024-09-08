@@ -1,11 +1,19 @@
 import React from 'react';
 import './SprintBoard.css';
 
-// Component to display individual sprint item
+// Function to format date from YYYY-MM-DD to MM/DD/YYYY
+const formatDate = (dateString) => {
+  const date = new Date(dateString);
+  const month = date.getMonth() + 1; // Months are zero-based
+  const day = date.getDate();
+  const year = date.getFullYear();
+  return `${month < 10 ? '0' + month : month}/${day < 10 ? '0' + day : day}/${year}`;
+};
+
 const SprintItem = ({ sprint, onDelete }) => (
   <div className="sprint-item">
     <h3 className="sprint-name">{sprint.name}</h3>
-    <p className="sprint-date">{sprint.date}</p>
+    <p className="sprint-date">{formatDate(sprint.date)}</p>
     <button className="delete-button" onClick={() => onDelete(sprint.id)}>Delete</button>
   </div>
 );
