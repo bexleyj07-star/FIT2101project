@@ -2,25 +2,35 @@ import React, { useState } from 'react';
 
 const ProductBacklog = () => {
   const [data, setData] = useState([
-    { id: 1, Description: "something", BugStory: "story", StoryPoints: 7, Tags: "good", Priority: "Medium", AssignedTeamMembers: "jim, bob", Status: "in progress" },
-    { id: 2, Description: "something else", BugStory: "Bug", StoryPoints: 5, Tags: "bad", Priority: "High", AssignedTeamMembers: "frank, emile", Status: "done" },
+    { id: 1, Description: "something", BugStory: "story", StoryPoints: 7, Tags: ["good"], Priority: "Medium", AssignedTeamMembers: ["jim", "bob"], Status: "in progress" },
+    { id: 2, Description: "something else", BugStory: "Bug", StoryPoints: 5, Tags: ["bad"], Priority: "High", AssignedTeamMembers: ["frank", "emile"], Status: "done" },
   ]);
 
   const [formInput, setFormInput] = useState({
     Description: "",
     BugStory: "story",
     StoryPoints: 1,
-    Tags: "",
+    Tags: [],
     Priority: "Medium",
-    AssignedTeamMembers: "",
+    AssignedTeamMembers: [],
   });
 
   const [tagOptions, setTagOptions] = useState([]);
 
   const [teamMemberOptions, setTeamMemberOptions] = useState([]);
+  
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormInput({ ...formInput, [name]: value });
+  };
+
+  const handleCheckboxChange = (e, type) => {
+    const { value, checked } = e.target;
+    const updatedValues = checked
+      ? [...formInput[type], value] // Add to the array if checked
+      : formInput[type].filter((item) => item !== value); // Remove if unchecked
+    
+    setFormInput({ ...formInput, [type]: updatedValues }); // Update state
   };
 
   const addNewItem = () => {
@@ -34,14 +44,17 @@ const ProductBacklog = () => {
       Description: "",
       BugStory: "story",
       StoryPoints: 1,
-      Tags: "",
+      Tags: [],
       Priority: "Medium",
-      AssignedTeamMembers: "",
+      AssignedTeamMembers: [],
     });
   };
 
     const isFormValid = () => {
-        return Object.values(formInput).every(value => value !== "");
+        return Object.values(formInput).every(value => value !== "") &&
+        formInput.Description !== "" && 
+        formInput.Tags.length > 0 &&
+        formInput.AssignedTeamMembers.length > 0;
     };  
 
     const addTagOption = () => {
@@ -56,6 +69,12 @@ const ProductBacklog = () => {
       if (newTeamMember && !teamMemberOptions.includes(newTeamMember)) {
         setTeamMemberOptions([...teamMemberOptions,newTeamMember])
       }
+    };
+
+    const handleStatusChange = (id, newStatus) => {
+      setData(data.map(item => (
+        item.id == id ? {...item, Status: newStatus} : item
+      )));
     };
 
   return (
@@ -92,17 +111,20 @@ const ProductBacklog = () => {
           style={styles.input}
         />
 
-        <select 
-          name="Tags" 
-          value={formInput.Tags}
-          onChange={handleInputChange}
-          style={styles.select}
-        >
-          <option value="">Select a Tag</option>
-          {tagOptions.map((tag,index) => (
-            <option key={index} value={tag}>{tag}</option>
+        <div style={styles.checkboxGroup}>
+          <label>Tags:</label>
+          {tagOptions.map((tag, index) => (
+            <div key={index}>
+              <input 
+                type="checkbox" 
+                value={tag} 
+                checked={formInput.Tags.includes(tag)}
+                onChange={(e) => handleCheckboxChange(e, "Tags")}
+              />
+              <label>{tag}</label>
+            </div>
           ))}
-        </select>
+        </div>
 
         <select 
           name="Priority" 
@@ -115,18 +137,23 @@ const ProductBacklog = () => {
           <option value="Low">Low</option>
         </select>
 
-        <select 
-          name="AssignedTeamMembers" 
-          value={formInput.AssignedTeamMembers}
-          onChange={handleInputChange}
-          style={styles.select}
-        >
-          <option value="">Select a team member</option>
+        <div style={styles.checkboxGroup}>
+          <label>Assigned Team Members:</label>
           {teamMemberOptions.map((member, index) => (
-          <option key={index} value={member}>{member}</option>
+            <div key={index}>
+              <input 
+                type="checkbox" 
+                value={member} 
+                checked={formInput.AssignedTeamMembers.includes(member)}
+                onChange={(e) => handleCheckboxChange(e, "AssignedTeamMembers")}
+              />
+              <label>{member}</label>
+            </div>
           ))}
-        </select>
-
+        </div>
+      </div>
+          
+      <div style={styles.buttonContainer}>
         <button 
           style={styles.button} 
           onClick={addNewItem}
@@ -171,10 +198,20 @@ const ProductBacklog = () => {
               <td style={styles.td}>{item.Description}</td>
               <td style={styles.td}>{item.BugStory}</td>
               <td style={styles.td}>{item.StoryPoints}</td>
-              <td style={styles.td}>{item.Tags}</td>
+              <td style={styles.td}>{item.Tags.join(", ")}</td>
               <td style={styles.td}>{item.Priority}</td>
-              <td style={styles.td}>{item.AssignedTeamMembers}</td>
-              <td style={styles.td}>{item.Status}</td>
+              <td style={styles.td}>{item.AssignedTeamMembers.join(", ")}</td>
+              <td style={styles.td}>
+                <select
+                  value = {item.Status}
+                  onChange = {(e) => handleStatusChange(item.id, e.target.value)}
+                  style={styles.select}
+                >
+                <option value="pending">Pending</option>
+                <option value="in progress">In Progress</option>
+                <option value="done">Done</option>
+                </select>
+              </td>
             </tr>
           ))}
         </tbody>
@@ -198,6 +235,12 @@ const styles = {
     gap: '10px',
   },
 
+  buttonContainer: {
+    marginBottom: '20px',
+    display: 'flex',
+    gap: '10px',
+  },
+
   input: {
     padding: '8px',
     border: '1px solid #ddd',
@@ -208,6 +251,14 @@ const styles = {
     padding: '8px',
     border: '1px solid #ddd',
     borderRadius: '4px',
+  },
+
+  multiSelect: {
+    padding: '8px',
+    border: '1px solid #ddd',
+    borderRadius: '4px',
+    height: '100px',
+    width: '150px',
   },
 
   button: {
