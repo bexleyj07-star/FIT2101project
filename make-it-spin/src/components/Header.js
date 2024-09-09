@@ -1,0 +1,23 @@
+// Header.js
+import React from 'react';
+import './Header.css'; // You'll style it separately
+import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
+
+const Header = () => {
+  return (
+    <header className="header">
+      <div className="logo">
+        <h1>MakeItSpin</h1>
+      </div>
+      <nav className="nav-bar">
+        <ul>
+          <li><Link to="/backlog">Product Backlog</Link></li>
+          <li><Link to="/sprints">Sprints</Link></li>
+
+        </ul>
+      </nav>
+    </header>
+  );
+}
+
+export default Header;
