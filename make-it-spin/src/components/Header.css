@@ -1,0 +1,31 @@
+.header {
+    display: flex;
+    justify-content: flex-start; /* Aligns logo and nav closer */
+    align-items: center;
+    background-color: #333;
+    padding: 10px 20px; /* Reduced padding for a tighter layout */
+    color: white;
+  }
+  
+  .logo h1 {
+    margin: 0;
+    padding-right: 20px; /* Adds a little space between the logo and nav */
+  }
+  
+  .nav-bar ul {
+    list-style: none;
+    display: flex;
+    gap: 10px; /* Reduced gap between nav items */
+    margin: 0;
+    padding: 0;
+  }
+  
+  .nav-bar a {
+    color: white;
+    text-decoration: none;
+    padding: 5px 10px; /* Adds padding to make the links easier to click */
+  }
+  
+  .nav-bar a:hover {
+    text-decoration: underline;
+  }
