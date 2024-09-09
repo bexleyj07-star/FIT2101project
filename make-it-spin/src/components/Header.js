@@ -1,6 +1,7 @@
 // Header.js
 import React from 'react';
 import './Header.css'; // You'll style it separately
+import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
 
 const Header = () => {
   return (
@@ -10,9 +11,9 @@ const Header = () => {
       </div>
       <nav className="nav-bar">
         <ul>
-          <li><a href="./ProductBacklog.js">Product Backlog</a></li>
-          <li><a href="/projects">Projects</a></li>
-          <li><a href="/about">About</a></li>
+          <li><Link to="/backlog">Product Backlog</Link></li>
+          <li><Link to="/sprints">Sprints</Link></li>
+
         </ul>
       </nav>
     </header>

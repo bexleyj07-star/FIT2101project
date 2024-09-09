@@ -16,8 +16,6 @@
     margin: 5px;
   }
   
-  /* Removed the view-controls section since view switching is not needed */
-  
   .list-view {
     display: flex;
     flex-direction: column;
