@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom'; // For navigation after login
 import leftImage from './pic1.png';
 import './Login.css';
 
@@ -9,6 +10,7 @@ const users = [
   { username: 'bexley', password: 'jai' },
   { username: 'blake', password: 'matheson' },
   { username: 'yiyou', password: 'xu' },
+  { username: 'Rishard', password: 'Jafferjee'}
 ];
 
 //store names for admins. Can change when needed.
@@ -17,8 +19,9 @@ const admins = [
 ];
 
 //Component for login
-const Login = () => {
-  //state varible for username
+const Login = ({ setIsLoggedIn }) => {
+
+   //state varible for username
   const [username, setUsername] = useState('');
   //state variable for password
   const [password, setPassword] = useState('');
@@ -26,8 +29,8 @@ const Login = () => {
   const [error, setError] = useState('');
   //keeps track weather we are entering as a admin or a user. Set to false at start.
   const [isAdmin, setIsAdmin] = useState(false);
+  const navigate = useNavigate(); // To navigate after successful login
 
-  //when submitting form/login
   const handleSubmit = (e) => {
     e.preventDefault(); //stops the form from refreshing the page
     //checks if isAdmin set to true, if so then userList is set to the admins list, otherwise its user list
@@ -39,15 +42,16 @@ const Login = () => {
     // if a match is found
     if (user) {
       console.log(`${isAdmin ? 'Admin' : 'User'} login successful!`);
-      // This should then redirect to sprint page...not implemented yet
+      setIsLoggedIn(true); // Update login state
+      navigate('/sprints'); // Redirect to sprint page
     } else {
       setError('Invalid username or password');
     }
-    // resets the inputs
+
     setUsername('');
     setPassword('');
   };
-  //This switches between admin and user login 
+
   const toggleAdminLogin = () => {
     setIsAdmin(!isAdmin);
     setError('');

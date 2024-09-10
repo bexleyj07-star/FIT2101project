@@ -1,24 +1,38 @@
-import React from 'react'
+import React, { useState } from 'react';
 import './App.css';
 import Header from './components/Header';
 import SprintBoard from './components/SprintBoard';
 import ProductBacklog from './components/ProductBacklog';
-import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
+import Login from './components/Login'; // Import the Login component
 
 function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false); // to track if the user is logged in
+
   return (
     <div className="App">
       <Header />
       <main>
         <Routes>
-          <Route path="/sprints" element={<SprintBoard />} />
-          <Route path="/backlog" element={<ProductBacklog />} />
-          <Route path="/" element={<SprintBoard />} /> 
+          {/* If not logged in, always redirect to login page */}
+          {!isLoggedIn && <Route path="*" element={<Navigate to="/login" />} />}
+          
+          {/* Login page */}
+          <Route path="/login" element={<Login setIsLoggedIn={setIsLoggedIn} />} />
+          
+          {/* Sprint Board and Backlog, accessible only if logged in */}
+          <Route path="/sprints" element={isLoggedIn ? <SprintBoard /> : <Navigate to="/login" />} />
+          <Route path="/backlog" element={isLoggedIn ? <ProductBacklog /> : <Navigate to="/login" />} />
+          
+          {/* Default route redirects to Sprint Board */}
+          <Route path="/" element={isLoggedIn ? <Navigate to="/sprints" /> : <Navigate to="/login" />} />
         </Routes>
       </main>
     </div>
-
   );
 }
 
 export default App;
+
+
+
