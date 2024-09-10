@@ -13,7 +13,8 @@ const Header = () => {
         <ul>
           <li><Link to="/backlog">Product Backlog</Link></li>
           <li><Link to="/sprints">Sprints</Link></li>
-
+          <li><Link to="/teamdash">Team Dashboard</Link></li>
+          <li><Link to="/teammembers">Team Member Page</Link></li>
         </ul>
       </nav>
     </header>
