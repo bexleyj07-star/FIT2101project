@@ -5,6 +5,7 @@ import SprintBoard from './components/SprintBoard';
 import ProductBacklog from './components/ProductBacklog';
 import TeamMemberPage from './components/TeamMemberPage';
 import TeamDashboard from './components/TeamDashboard'
+import SprintItem from './components/SprintItem';
 import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import Login from './components/Login'; // Import the Login component
 
@@ -27,6 +28,8 @@ function App() {
           <Route path="/backlog" element={isLoggedIn ? <ProductBacklog /> : <Navigate to="/login" />} />
           <Route path="/teammembers" element={isLoggedIn ? <TeamMemberPage /> : <Navigate to="/login" />} />
           <Route path="/teamdash" element={isLoggedIn ? <TeamDashboard /> : <Navigate to="/login" />} />
+          <Route path="/sprintitem" element={isLoggedIn ? <SprintItem /> : <Navigate to="/login" />} />
+
 
           
           {/* Default route redirects to Sprint Board */}

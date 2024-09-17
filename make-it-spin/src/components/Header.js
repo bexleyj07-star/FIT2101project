@@ -1,6 +1,6 @@
 // Header.js
 import React from 'react';
-import './Header.css'; // You'll style it separately
+import './Header.css';
 import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
 
 const Header = () => {
