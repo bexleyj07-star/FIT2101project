@@ -3,6 +3,20 @@ import './SprintBoard.css';
 import { useParams } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 
+
+const dummyTasks = [
+  {
+    id: 1,
+    name: 'Task 1',
+    description: 'Do this task',
+  },
+  {
+    id: 2,
+    name: 'Task 2',
+    description: 'Do this task as well',
+  }
+]
+
 // Function to format date from YYYY-MM-DD to MM/DD/YYYY
 const formatDate = (dateString) => {
   const date = new Date(dateString);
@@ -12,20 +26,37 @@ const formatDate = (dateString) => {
   return `${day < 10 ? '0' + day : day}/${month < 10 ? '0' + month : month}/${year}`;
 };
 
-const SprintItem = ({ sprint, onDelete, onView }) => (
-  <div className="sprint-item">
-    <h3 className="sprint-name">{sprint.name}</h3>
-    <p className="sprint-date">{formatDate(sprint.startDate)}</p> 
-    <p className="sprint-date">{formatDate(sprint.endDate)}</p>
-    <button className = "view-button" onClick={() => onView(sprint.id)}>View Sprint</button>
-    <button className="delete-button" onClick={() => onDelete(sprint.id)}>Delete</button>
-  </div>
-);
 
-const ListView = ({ sprints, onDelete, onView }) => (
+const SprintItem = ({ sprint, onDelete, onView, onChange}) => {
+  const handleTaskChange = (event) => {
+    const taskId = event.target.value;
+    if (taskId) {
+      onChange(sprint.id, parseInt(taskId, 10));
+    }
+  };
+  return(
+    <div className="sprint-item">
+      <h3 className="sprint-name">{sprint.name}</h3>
+      <p className="sprint-date">{formatDate(sprint.startDate)}</p> 
+      <p className="sprint-date">{formatDate(sprint.endDate)}</p>
+      <button className = "view-button" onClick={() => onView(sprint.id)}>View Sprint</button>
+      <select id="task-select" onChange={handleTaskChange}>
+        <option defaultValue disabled>Select Task</option>
+        {dummyTasks.map(task => (
+          <option key={task.id} value={task.id}>
+            {task.name}
+          </option>
+        ))}
+      </select>
+      <button className="delete-button" onClick={() => onDelete(sprint.id)}>Delete</button>
+    </div>
+  );
+};
+
+const ListView = ({ sprints, onDelete, onView, onChange }) => (
   <div className="list-view">
     {sprints.map(sprint => (
-      <SprintItem key={sprint.id} sprint={sprint} onDelete={onDelete} onView={onView} />
+      <SprintItem key={sprint.id} sprint={sprint} onDelete={onDelete} onView={onView} onChange={onChange} />
     ))}
   </div>
 );
@@ -35,6 +66,7 @@ const SprintBoard = () => {
   const [name, setName] = React.useState('');
   const [startDate, setStart] = React.useState('');
   const [endDate, setEnd] = React.useState('');
+  const [tasks, setTasks] = React.useState([])
   const navigate = useNavigate()
   const params = useParams()
  
@@ -44,6 +76,7 @@ const SprintBoard = () => {
     setName('');
     setStart('');
     setEnd('');
+    setTasks([]);
   };
 
   const deleteSprint = (id) => {
@@ -52,8 +85,22 @@ const SprintBoard = () => {
 
   
   const viewSprint = (id) => {
-    navigate('/sprintitem')
+    navigate('/sprintitem');
   }
+
+  const addTask = (sprintId, taskId) => {
+
+    const task = dummyTasks.find(task => task.id === taskId);
+    if (task) {
+      console.log("Added task")
+      const updatedSprints = sprints.map(sprint =>
+        sprint.id === sprintId
+          ? { ...sprint, tasks: [...tasks, task] }
+          : sprint
+      );
+      setSprints(updatedSprints);
+    }
+  };
 
   return (
     <div className="sprint-board">
@@ -85,7 +132,7 @@ const SprintBoard = () => {
       </div>
 
       <h2>Sprints</h2>
-      <ListView sprints={sprints} onDelete={deleteSprint} onView={viewSprint} />
+      <ListView sprints={sprints} onDelete={deleteSprint} onView={viewSprint} onChange={addTask}/>
     </div>
   );
 };
