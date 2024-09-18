@@ -17,7 +17,7 @@ root.render(
   </BrowserRouter>
 );
 
-const serviceAccount = require('./path/to/serviceAccountKey.json');
+const serviceAccount = require('./key/makeitspin-b0cb9-8627b4389ed8.json');
 
 initializeApp({
   credential: cert(serviceAccount)
