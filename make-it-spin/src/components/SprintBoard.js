@@ -1,140 +1,154 @@
-import React from 'react';
-import './SprintBoard.css';
-import { useParams } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { collection, addDoc, doc, deleteDoc, getDocs } from 'firebase/firestore'; 
+import { db } from '../firebase.js'
 import { useNavigate } from 'react-router-dom';
+import './TestPage.css';
 
 
-const dummyTasks = [
-  {
-    id: 1,
-    name: 'Task 1',
-    description: 'Do this task',
-  },
-  {
-    id: 2,
-    name: 'Task 2',
-    description: 'Do this task as well',
-  }
-]
 
 // Function to format date from YYYY-MM-DD to MM/DD/YYYY
 const formatDate = (dateString) => {
-  const date = new Date(dateString);
-  const month = date.getMonth() + 1; // Months are zero-based
-  const day = date.getDate();
-  const year = date.getFullYear();
-  return `${day < 10 ? '0' + day : day}/${month < 10 ? '0' + month : month}/${year}`;
+    const date = new Date(dateString);
+    const month = date.getMonth() + 1; // Months are zero-based
+    const day = date.getDate();
+    const year = date.getFullYear();
+    return `${day < 10 ? '0' + day : day}/${month < 10 ? '0' + month : month}/${year}`;
 };
-
 
 const SprintItem = ({ sprint, onDelete, onView, onChange}) => {
-  const handleTaskChange = (event) => {
-    const taskId = event.target.value;
-    if (taskId) {
-      onChange(sprint.id, parseInt(taskId, 10));
-    }
+    const handleTaskChange = (event) => {
+      const taskId = event.target.value;
+      if (taskId) {
+        onChange(sprint.id, parseInt(taskId, 10));
+      }
+    };
+    return(
+      <div className="sprint-item">
+        <h3 className="sprint-name">{sprint.name}</h3>
+        <p className="sprint-date">{formatDate(sprint.startDate)}</p> 
+        <p className="sprint-date">{formatDate(sprint.endDate)}</p>
+        <button className = "view-button" onClick={() => onView(sprint.id)}>View Sprint</button>
+        <button className="delete-button" onClick={() => onDelete(sprint.id)}>Delete</button>
+      </div>
+    );
   };
-  return(
-    <div className="sprint-item">
-      <h3 className="sprint-name">{sprint.name}</h3>
-      <p className="sprint-date">{formatDate(sprint.startDate)}</p> 
-      <p className="sprint-date">{formatDate(sprint.endDate)}</p>
-      <button className = "view-button" onClick={() => onView(sprint.id)}>View Sprint</button>
-      <select id="task-select" onChange={handleTaskChange}>
-        <option defaultValue disabled>Select Task</option>
-        {dummyTasks.map(task => (
-          <option key={task.id} value={task.id}>
-            {task.name}
-          </option>
-        ))}
-      </select>
-      <button className="delete-button" onClick={() => onDelete(sprint.id)}>Delete</button>
-    </div>
-  );
-};
-
+  
 const ListView = ({ sprints, onDelete, onView, onChange }) => (
-  <div className="list-view">
-    {sprints.map(sprint => (
-      <SprintItem key={sprint.id} sprint={sprint} onDelete={onDelete} onView={onView} onChange={onChange} />
-    ))}
-  </div>
+    <div className="list-view">
+      {sprints.map(sprint => (
+        <SprintItem key={sprint.id} sprint={sprint} onDelete={onDelete} onView={onView} onChange={onChange} />
+      ))}
+    </div>
 );
 
-const SprintBoard = () => {
-  const [sprints, setSprints] = React.useState([]);
-  const [name, setName] = React.useState('');
-  const [startDate, setStart] = React.useState('');
-  const [endDate, setEnd] = React.useState('');
-  const [tasks, setTasks] = React.useState([])
-  const navigate = useNavigate()
-  const params = useParams()
- 
+const Sprint = () => {
+    const [sprints,setSprints] = useState([]);
+    const [sprintName, setName] = useState("");
+    const [sprintStart, setStart] = useState("");
+    const [sprintEnd, setEnd] = useState("");
+    const navigate = useNavigate()
+      
+    const viewSprint = (id) => {
+        navigate('/sprintitem');
+    };
 
-  const addSprint = () => {
-    setSprints([...sprints, { id: Date.now(), name, startDate, endDate }]);
-    setName('');
-    setStart('');
-    setEnd('');
-    setTasks([]);
-  };
+    const addSprint = async () => {
+        try {
+            const sprintRef = await addDoc(collection(db, "sprints"), {
+                sprintName: sprintName,
+                sprintStart: sprintStart,
+                sprintEnd: sprintEnd,
+            });
+        
 
-  const deleteSprint = (id) => {
-    setSprints(sprints.filter(sprint => sprint.id !== id));
-  };
+            // Updating local storage with sprints
+            setSprints(prevSprints => [
+                ...prevSprints,
+                {
+                id: sprintRef.id,
+                name: sprintName,
+                startDate: sprintStart,
+                endDate: sprintEnd,
+                }
+            ]);
+            
+            // Clearing the inputs
+            setName('');
+            setStart('');
+            setEnd('');
+        } catch (e) {
+            console.error("Error adding document: ", e);
+        }
+    };
+    // function to delete sprints. Deletes from database.
+    const deleteSprint = async (sprintId) => {
+        try{
+            const sprintRef = doc(db, "sprints", sprintId);
+            
+            await deleteDoc(sprintRef); // deletes the document 
+            
+            setSprints(prevSprints => prevSprints.filter(sprint => sprint.id !== sprintId)); // this removes the sprint
+        } catch (e) {
+            console.error("Error deleting document: ", e);
+        }
+    };
+    // fetches the sprints to display them
+    const fetchSprints = async () => {
+        try {
+            const sprintsSnapshot = await getDocs(collection(db, 'sprints')); // gets sprints
+            // assigning all the sprints in the database to the sprints array
+            const sprintsList = sprintsSnapshot.docs.map(doc => ({
+              id: doc.id,
+              sprintID: doc.data().sprintID,
+              name: doc.data().sprintName,
+              startDate: doc.data().sprintStart,
+              endDate: doc.data().sprintEnd,
+            }));
+            setSprints(sprintsList);
+          } catch (error) {
+            console.error('Error fetching sprints:', error);
+          }
+    };
+      
+    // makes sure that the sprints appear when the page is loaded
+    useEffect(() => {
+        fetchSprints();
+    }, []); 
+    
 
-  
-  const viewSprint = (id) => {
-    navigate('/sprintitem');
-  }
+    return (
+        <div className="sprint-board">
+            <div className="controls">
+                <h2>Add Sprint</h2> 
+                <input 
+                    type="text" 
+                    placeholder="Sprint name" 
+                    value={sprintName} 
+                    onChange={(e) => setName(e.target.value)} 
+                />
+                <br></br>
+                <label for="start-date">Start date: </label>
+                <input 
+                type="date" 
+                value={sprintStart} 
+                id = "start-date"
+                onChange={(e) => setStart(e.target.value)} 
+                />
+                <label for="end-date">End date: </label>
+                <input 
+                    type="date" 
+                    value={sprintEnd} 
+                    id = "end-date"
+                    onChange={(e) => setEnd(e.target.value)} 
+                />
+                <br></br>
+                <button className="add-button" onClick={addSprint}>Add Sprint</button>
+            </div>
 
-  const addTask = (sprintId, taskId) => {
+            <h2>Sprints</h2>
+            <ListView sprints={sprints} onDelete={deleteSprint} onView={viewSprint} />
+        </div>
+    )
+}
 
-    const task = dummyTasks.find(task => task.id === taskId);
-    if (task) {
-      console.log("Added task")
-      const updatedSprints = sprints.map(sprint =>
-        sprint.id === sprintId
-          ? { ...sprint, tasks: [...tasks, task] }
-          : sprint
-      );
-      setSprints(updatedSprints);
-    }
-  };
-
-  return (
-    <div className="sprint-board">
-      <div className="controls">
-        <h2>Add Sprint</h2> 
-        <input 
-          type="text" 
-          placeholder="Sprint name" 
-          value={name} 
-          onChange={(e) => setName(e.target.value)} 
-        />
-        <br></br>
-        <label for="start-date">Start date: </label>
-        <input 
-          type="date" 
-          value={startDate} 
-          id = "start-date"
-          onChange={(e) => setStart(e.target.value)} 
-        />
-        <label for="end-date">End date: </label>
-        <input 
-          type="date" 
-          value={endDate} 
-          id = "end-date"
-          onChange={(e) => setEnd(e.target.value)} 
-        />
-        <br></br>
-        <button className="add-button" onClick={addSprint}>Add Sprint</button>
-      </div>
-
-      <h2>Sprints</h2>
-      <ListView sprints={sprints} onDelete={deleteSprint} onView={viewSprint} onChange={addTask}/>
-    </div>
-  );
-};
-
-export default SprintBoard;
+export default Sprint;
