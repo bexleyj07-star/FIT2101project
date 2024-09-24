@@ -15,7 +15,6 @@ const Header = () => {
           <li><Link to="/sprints">Sprints</Link></li>
           <li><Link to="/teamdash">Team Dashboard</Link></li>
           <li><Link to="/teammembers">Team Member Page</Link></li>
-          <li><Link to="/test">Test Page</Link></li>
         </ul>
       </nav>
     </header>

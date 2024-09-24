@@ -2,7 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { collection, addDoc, doc, deleteDoc, getDocs } from 'firebase/firestore'; 
 import { db } from '../firebase.js'
 import { useNavigate } from 'react-router-dom';
-import './TestPage.css';
+import './SprintBoard.css';
+import { useParams } from 'react-router-dom';
+import TaskModal from './TaskModal';
+
 
 
 
@@ -15,69 +18,88 @@ const formatDate = (dateString) => {
     return `${day < 10 ? '0' + day : day}/${month < 10 ? '0' + month : month}/${year}`;
 };
 
-const SprintItem = ({ sprint, onDelete, onView, onChange}) => {
-    const handleTaskChange = (event) => {
-      const taskId = event.target.value;
-      if (taskId) {
-        onChange(sprint.id, parseInt(taskId, 10));
-      }
-    };
-    return(
-      <div className="sprint-item">
-        <h3 className="sprint-name">{sprint.name}</h3>
-        <p className="sprint-date">{formatDate(sprint.startDate)}</p> 
-        <p className="sprint-date">{formatDate(sprint.endDate)}</p>
-        <button className = "view-button" onClick={() => onView(sprint.id)}>View Sprint</button>
-        <button className="delete-button" onClick={() => onDelete(sprint.id)}>Delete</button>
-      </div>
-    );
-  };
-  
-const ListView = ({ sprints, onDelete, onView, onChange }) => (
-    <div className="list-view">
-      {sprints.map(sprint => (
-        <SprintItem key={sprint.id} sprint={sprint} onDelete={onDelete} onView={onView} onChange={onChange} />
-      ))}
-    </div>
-);
+
 
 const Sprint = () => {
     const [sprints,setSprints] = useState([]);
     const [sprintName, setName] = useState("");
     const [sprintStart, setStart] = useState("");
     const [sprintEnd, setEnd] = useState("");
-    const navigate = useNavigate()
+    const [sprintTasks, setSprintTasks] = useState(null);
+    const navigate = useNavigate();
+    const param = useParams();
+
+    const SprintItem = ({ sprint, onDelete, onView, onChange}) => {
+        const [isModalOpen, setIsModalOpen] = useState(false);
+
+
+        return(
+          <div className="sprint-item">
+            <h3 className="sprint-name">{sprint.name}</h3>
+            <p className="sprint-date">{formatDate(sprint.startDate)}</p> 
+            <p className="sprint-date">{formatDate(sprint.endDate)}</p>
+            <button className = "view-button" onClick={() => onView(sprint.id)}>View Sprint</button>
+            <button className="add-tasks-button" onClick={() => setIsModalOpen(true)}>Add Tasks</button>
+            <button className="delete-button" onClick={() => onDelete(sprint.id)}>Delete</button>
+            {isModalOpen && (
+                <TaskModal
+                sprint={sprint}
+                onClose={() => setIsModalOpen(false)}
+                />
+            )}
+          </div>
+        );
+    };
+      
+    const ListView = ({ sprints, onDelete, onView, onChange }) => (
+        <div className="list-view">
+          {sprints.slice().reverse().map(sprint => (
+            <SprintItem key={sprint.id} sprint={sprint} onDelete={onDelete} onView={() => onView(sprint.id)} onChange={onChange} />
+          ))}
+        </div>
+    );
       
     const viewSprint = (id) => {
-        navigate('/sprintitem');
+        console.log("Navigating to sprint with id:", id);
+        navigate(`/kanban/${id}`);
     };
 
     const addSprint = async () => {
-        try {
-            const sprintRef = await addDoc(collection(db, "sprints"), {
-                sprintName: sprintName,
-                sprintStart: sprintStart,
-                sprintEnd: sprintEnd,
-            });
+        const today = new Date();
+        const sprintStartDate = new Date(sprintStart);
+        const sprintEndDate = new Date(sprintEnd);
         
-
-            // Updating local storage with sprints
-            setSprints(prevSprints => [
-                ...prevSprints,
-                {
-                id: sprintRef.id,
-                name: sprintName,
-                startDate: sprintStart,
-                endDate: sprintEnd,
-                }
-            ]);
-            
-            // Clearing the inputs
-            setName('');
-            setStart('');
-            setEnd('');
-        } catch (e) {
-            console.error("Error adding document: ", e);
+        // Ensure sprintStart and sprintEnd are valid dates
+        if (sprintStartDate > today && sprintEndDate > today && sprintEndDate > sprintStartDate) {
+            try {
+                const sprintRef = await addDoc(collection(db, "sprints"), {
+                    sprintName: sprintName,
+                    sprintStart: sprintStart,
+                    sprintEnd: sprintEnd,
+                    sprintTasks: [],
+                });
+    
+                // Updating local storage with sprints
+                setSprints(prevSprints => [
+                    ...prevSprints,
+                    {
+                        id: sprintRef.id,
+                        name: sprintName,
+                        startDate: sprintStart,
+                        endDate: sprintEnd,
+                        sprintTasks: [],
+                    }
+                ]);
+                
+                // Clearing the inputs
+                setName('');
+                setStart('');
+                setEnd('');
+            } catch (e) {
+                console.error("Error adding document: ", e);
+            }
+        } else {
+            alert("Enter a valid date");
         }
     };
     // function to delete sprints. Deletes from database.
@@ -109,6 +131,8 @@ const Sprint = () => {
             console.error('Error fetching sprints:', error);
           }
     };
+
+    
       
     // makes sure that the sprints appear when the page is loaded
     useEffect(() => {
@@ -119,20 +143,22 @@ const Sprint = () => {
     return (
         <div className="sprint-board">
             <div className="controls">
-                <h2>Add Sprint</h2> 
+                <h1>Sprint Manager</h1>
+                <label for="sprint-name">Sprint Name</label> 
                 <input 
                     type="text" 
-                    placeholder="Sprint name" 
+                    placeholder="e.g. Sprint 1" 
                     value={sprintName} 
+                    id = "sprint-name"
                     onChange={(e) => setName(e.target.value)} 
                 />
                 <br></br>
                 <label for="start-date">Start date: </label>
                 <input 
-                type="date" 
-                value={sprintStart} 
-                id = "start-date"
-                onChange={(e) => setStart(e.target.value)} 
+                    type="date" 
+                    value={sprintStart} 
+                    id = "start-date"
+                    onChange={(e) => setStart(e.target.value)}
                 />
                 <label for="end-date">End date: </label>
                 <input 

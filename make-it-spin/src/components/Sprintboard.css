@@ -33,6 +33,7 @@
     width: 100%; /* Full width of the container */
     max-width: 800px; 
     box-sizing: border-box; 
+    background-color: #f9f9f9;
   }
   
   .sprint-name {
@@ -57,10 +58,16 @@
     font-size: 0.8rem; /* Slightly smaller font size for the button */
   }
   .add-button {
-    background-color: lightblue ; /* might change */
+    background-color: lightblue ; 
     width: 500px; 
     height: 50px;
     font-size: 1.5rem; /* Larger font */
+    border: none;
+    color: white;
+    padding: 5px 10px; /* Adjust padding for a smaller button */
+    border-radius: 4px;
+    cursor: pointer;
+
   }
   .view-button {
     background-color: lightblue ;
@@ -72,3 +79,14 @@
     font-size: 0.8rem; 
     margin-right: 20px;
   }
+
+  .add-tasks-button {
+    background-color: #228B22;
+    border: none;
+    color: white;
+    padding: 5px 10px; /* Adjust padding for a smaller button */
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem; 
+    margin-right: 20px;
+}
