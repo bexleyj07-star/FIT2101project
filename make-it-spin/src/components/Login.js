@@ -61,8 +61,6 @@ const Login = ({ setIsLoggedIn }) => {
 
   return (
     <div className="container">
-      {/*Main title of the page*/}
-      <h1 className="title">MAKE IT SPIN</h1> 
       <div className="login-container">
         <form onSubmit={handleSubmit} className="form">
           {/*chenges the top to say Admin or user login depending on what isAdmin is*/}
@@ -94,10 +92,6 @@ const Login = ({ setIsLoggedIn }) => {
             Switch to {isAdmin ? 'User' : 'Admin'} Login
           </button>
         </form>
-      </div>
-      <div className="image-container">
-        {/*Small image below login form*/}
-        <img src={leftImage} alt="Logo" className="small-image" />
       </div>
     </div>
   );
