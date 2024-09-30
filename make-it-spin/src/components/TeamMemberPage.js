@@ -1,28 +1,37 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { collection, getDocs, addDoc } from "firebase/firestore"; 
+import { db } from '../firebase'; 
 import './TeamMemberPageStyles.css';
 
 const TeamMemberPage = () => {
-    const [members, setMembers] = useState([
-        { initials: 'LC', name: 'Liang Chen', email: 'liang.chen@example.com', color: '#f44336' },
-        { initials: 'BD', name: "Bexley Jai D'Rozario", email: 'bexley.jai@example.com', color: '#9c27b0' },
-        { initials: 'BM', name: 'Blake Matheson', email: 'blake.matheson@example.com', color: '#2196f3' },
-        { initials: 'RJ', name: 'Rishard Jaffereje', email: 'rishard.jaffereje@example.com', color: '#ff9800' },
-        { initials: 'TP', name: 'Thomas Pratt', email: 'thomas.pratt@example.com', color: '#3f51b5' },
-        { initials: 'YX', name: 'Yiyou Xu', email: 'yiyou.xu@example.com', color: '#ffeb3b' }
-    ]);
-
+    const [members, setMembers] = useState([]);
     const [teamName, setTeamName] = useState("Team Name");
-    const [teamDescription, setTeamDescription] = useState("Team description goes here. Team description goes here. Team description goes here.");
+    const [teamDescription, setTeamDescription] = useState("Team description goes here.");
     const [isEditing, setIsEditing] = useState(false);
-    const [showEmail, setShowEmail] = useState(false); // New state for toggling between name and email
+    const [showEmail, setShowEmail] = useState(false); 
 
-    const addMember = () => {
+    useEffect(() => {
+        const fetchMembers = async () => {
+            const membersCollection = collection(db, "team_members"); 
+            const membersSnapshot = await getDocs(membersCollection);
+            const membersList = membersSnapshot.docs.map(doc => doc.data());
+            setMembers(membersList); 
+        };
+        fetchMembers();
+    }, []); 
+
+    const addMember = async () => {
         const name = window.prompt('Enter the name of the new member:');
         const email = window.prompt('Enter the email of the new member:');
 
         if (name && email) {
-            const initials = name.split(' ').map(word => word[0]).join(''); // Generate initials from name
+            const initials = name.split(' ').map(word => word[0]).join(''); 
             const newMember = { initials, name, email, color: '#4caf50' };
+
+            // Add new member to Firestore
+            await addDoc(collection(db, "team_members"), newMember);
+
+            // Update local state with new member
             setMembers([...members, newMember]);
         } else {
             alert('Both name and email are required to add a new member.');
