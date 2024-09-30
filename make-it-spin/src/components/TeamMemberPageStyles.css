@@ -122,3 +122,42 @@
 .deleteButton:hover {
     background-color: #ef5350;
 }
+
+.addMemberForm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.inputField {
+    display: block;
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 8px;
+    font-size: 18px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.saveButton, .cancelButton {
+    background-color: #2196f3;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.cancelButton {
+    background-color: #e57373;
+}
+
+.saveButton:hover {
+    background-color: #1976d2;
+}
+
+.cancelButton:hover {
+    background-color: #ef5350;
+}
+

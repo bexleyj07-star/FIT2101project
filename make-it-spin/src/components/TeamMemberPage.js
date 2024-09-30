@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { collection, getDocs, addDoc, deleteDoc, doc } from "firebase/firestore"; // Import deleteDoc
+import { collection, getDocs, addDoc, deleteDoc, doc } from "firebase/firestore"; // Import Firestore functions
 import { db } from '../firebase'; // Correct import path to firebase.js
 import './TeamMemberPageStyles.css';
 
@@ -8,6 +8,9 @@ const TeamMemberPage = () => {
     const [teamName, setTeamName] = useState("Team Name");
     const [teamDescription, setTeamDescription] = useState("Team description goes here.");
     const [isEditing, setIsEditing] = useState(false);
+    const [showAddMemberForm, setShowAddMemberForm] = useState(false); // New state to toggle add member form
+    const [newMemberName, setNewMemberName] = useState(''); // New state for new member name
+    const [newMemberEmail, setNewMemberEmail] = useState(''); // New state for new member email
 
     useEffect(() => {
         // Fetch members from Firestore, including document IDs
@@ -23,19 +26,22 @@ const TeamMemberPage = () => {
         fetchMembers();
     }, []); // Empty dependency array to fetch data once on component mount
 
-    const addMember = async () => {
-        const name = window.prompt('Enter the name of the new member:');
-        const email = window.prompt('Enter the email of the new member:');
-
-        if (name && email) {
-            const initials = name.split(' ').map(word => word[0]).join(''); // Generate initials from name
-            const newMember = { initials, name, email, color: '#4caf50', password: '12345' };
+    const handleAddMember = async (e) => {
+        e.preventDefault(); // Prevent form from reloading the page
+        if (newMemberName && newMemberEmail) {
+            const initials = newMemberName.split(' ').map(word => word[0]).join(''); // Generate initials from name
+            const newMember = { initials, name: newMemberName, email: newMemberEmail, color: '#4caf50' };
 
             // Add new member to Firestore
             const docRef = await addDoc(collection(db, "team_members"), newMember);
 
             // Update local state with new member and its document ID
             setMembers([...members, { ...newMember, id: docRef.id }]);
+
+            // Reset form fields and hide the form
+            setNewMemberName('');
+            setNewMemberEmail('');
+            setShowAddMemberForm(false);
         } else {
             alert('Both name and email are required to add a new member.');
         }
@@ -108,7 +114,34 @@ const TeamMemberPage = () => {
                         </li>
                     ))}
                 </ul>
-                <button className="addButton" onClick={addMember}>Add people</button>
+                
+                {/* Add Member Form */}
+                {showAddMemberForm ? (
+                    <form className="addMemberForm" onSubmit={handleAddMember}>
+                        <input 
+                            type="text" 
+                            placeholder="Enter name" 
+                            value={newMemberName} 
+                            onChange={(e) => setNewMemberName(e.target.value)}
+                            className="inputField"
+                        />
+                        <input 
+                            type="email" 
+                            placeholder="Enter email" 
+                            value={newMemberEmail} 
+                            onChange={(e) => setNewMemberEmail(e.target.value)}
+                            className="inputField"
+                        />
+                        <button type="submit" className="saveButton">Add Member</button>
+                        <button type="button" className="cancelButton" onClick={() => setShowAddMemberForm(false)}>
+                            Cancel
+                        </button>
+                    </form>
+                ) : (
+                    <button className="addButton" onClick={() => setShowAddMemberForm(true)}>
+                        Add people
+                    </button>
+                )}
             </div>
         </div>
     );
