@@ -1,10 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { collection, getDocs, addDoc } from 'firebase/firestore';
+import { db } from '../firebase'; 
 
 const ProductBacklog = () => {
-  const [data, setData] = useState([
-    { id: 1, Description: "something", BugStory: "story", StoryPoints: 7, Tags: ["good"], Priority: "Medium", AssignedTeamMembers: ["jim", "bob"], Status: "In Progress" },
-    { id: 2, Description: "something else", BugStory: "Bug", StoryPoints: 5, Tags: ["bad"], Priority: "High", AssignedTeamMembers: ["frank", "emile"], Status: "Done" },
-  ]);
+  const [data, setData] = useState([]);
+
+  
+  useEffect(() => {
+    const fetchMembers = async () => {
+        const taskCollection = collection(db, "available_tasks"); 
+        const taskSnapshot = await getDocs(taskCollection);
+        const taskList = taskSnapshot.docs.map(doc => doc.data());
+        console.log(taskList)
+        setData(taskList); 
+    };
+    fetchMembers();
+}, []); 
+
 
   const [formInput, setFormInput] = useState({
     Description: "",
@@ -232,29 +244,16 @@ const ProductBacklog = () => {
         </table>
       ) : (
         <div style={styles.kanbanBoard}>
-          {['Not Started', 'In Progress', 'Done'].map(status => (
-            <div key={status} style={styles.kanbanColumn}>
-              <h3>{status}</h3>
-              {data.filter(item => item.Status === status).map(item => (
-                <div key={item.id} style={styles.card}>
-                  <h4>{item.Description}</h4>
-                  <p>Bug/Story: {item.BugStory}</p>
-                  <p>Story Points: {item.StoryPoints}</p>
-                  <p>Tags: {item.Tags.join(', ')}</p>
-                  <p>Team: {item.AssignedTeamMembers.join(', ')}</p>
-                  <p>Priority: {item.Priority}</p>
-                  <select
-                    value={item.Status}
-                    onChange={(e) => handleStatusChange(item.id, e.target.value)}
-                    style={styles.select}
-                  >
-                    <option value="Not Started">Not Started</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Done">Done</option>
-                  </select>
-                </div>
-              ))}
-            </div>
+            <h3></h3>
+            {data.map(item => (
+              <div key={item.id} style={styles.card}>
+                <h4>{item.Description}</h4>
+                <p>Bug/Story: {item.BugStory}</p>
+                <p>Story Points: {item.StoryPoints}</p>
+                <p>Tags: {item.Tags.join(', ')}</p>
+                <p>Team: {item.AssignedTeamMembers.join(', ')}</p>
+                <p>Priority: {item.Priority}</p>
+              </div>
           ))}
         </div>
       )}
@@ -333,18 +332,12 @@ const styles = {
     display: 'flex',
     gap: '10px',
   },
-  kanbanColumn: {
-    flex: 1,
-    padding: '10px',
-    border: '1px solid #ddd',
-    borderRadius: '4px',
-    backgroundColor: '#f9f9f9',
-  },
+  
   card: {
     backgroundColor: '#fff',
     padding: '10px',
     margin: '10px 0',
-    border: '1px solid #ddd',
+    border: '3px solid #ddd',
     borderRadius: '4px',
     boxShadow: '0px 0px 5px rgba(0, 0, 0, 0.1)',
   },
