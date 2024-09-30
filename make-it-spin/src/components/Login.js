@@ -5,10 +5,6 @@ import './Login.css';
 import { db } from '../firebase.js'
 import { collection, getDocs } from 'firebase/firestore';
 
-//store names for admins. Can change when needed.
-const admins = [
-  { username: 'admin', password: 'password' },
-];
 
 //Component for login
 const Login = ({ setIsLoggedIn }) => {
@@ -23,6 +19,7 @@ const Login = ({ setIsLoggedIn }) => {
   const [isAdmin, setIsAdmin] = useState(false);
   const navigate = useNavigate(); // To navigate after successful login
   const [users, setUsers] = useState([]); // Added a state for users fetched from our firebase database
+  const [admins, setAdmins] = useState([]); // Added a state for admins fetched from our firebase database
 
   const getUsersFromFirebase = async () => {
       // Get infro from database
@@ -34,6 +31,17 @@ const Login = ({ setIsLoggedIn }) => {
       });
       return users
     }
+  
+  const getAdminsFromFirebase = async () => {
+    // Get infro from database
+    const adminsReference = await getDocs(collection(db, 'admins'));
+    const admins = [];
+    adminsReference.forEach((doc) => {
+      // Add each admin from data base into this array
+      admins.push({ username: doc.data().user, password: doc.data().password || doc.id });
+    });
+    return admins
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault(); //stops the form from refreshing the page
@@ -42,7 +50,7 @@ const Login = ({ setIsLoggedIn }) => {
     if (!isAdmin) {
       userList = await getUsersFromFirebase(); 
     } else {
-      userList = admins;
+      userList = await getAdminsFromFirebase();
     }
 
     //searches the list for a username and password that match from what was entered in the login form
