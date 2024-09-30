@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { collection, getDocs, addDoc } from "firebase/firestore"; // Firestore functions
+import { collection, getDocs, addDoc, deleteDoc, doc } from "firebase/firestore"; // Import deleteDoc
 import { db } from '../firebase'; // Correct import path to firebase.js
 import './TeamMemberPageStyles.css';
 
@@ -10,11 +10,14 @@ const TeamMemberPage = () => {
     const [isEditing, setIsEditing] = useState(false);
 
     useEffect(() => {
-        // Fetch members from Firestore
+        // Fetch members from Firestore, including document IDs
         const fetchMembers = async () => {
             const membersCollection = collection(db, "team_members"); // Firestore collection name
             const membersSnapshot = await getDocs(membersCollection);
-            const membersList = membersSnapshot.docs.map(doc => doc.data());
+            const membersList = membersSnapshot.docs.map(doc => ({
+                id: doc.id,  // Store document ID
+                ...doc.data() // Store other member data
+            }));
             setMembers(membersList); // Set members with Firestore data
         };
         fetchMembers();
@@ -26,26 +29,25 @@ const TeamMemberPage = () => {
 
         if (name && email) {
             const initials = name.split(' ').map(word => word[0]).join(''); // Generate initials from name
-            const newMember = { initials, name, email, color: '#4caf50' };
+            const newMember = { initials, name, email, color: '#4caf50', password: '12345' };
 
             // Add new member to Firestore
-            await addDoc(collection(db, "team_members"), newMember);
+            const docRef = await addDoc(collection(db, "team_members"), newMember);
 
-            // Update local state with new member
-            setMembers([...members, newMember]);
+            // Update local state with new member and its document ID
+            setMembers([...members, { ...newMember, id: docRef.id }]);
         } else {
             alert('Both name and email are required to add a new member.');
         }
     };
 
-    // Sorting function for sorting members alphabetically by name
-    const sortMembersByName = () => {
-        const sortedMembers = [...members].sort((a, b) => a.name.localeCompare(b.name));
-        setMembers(sortedMembers);
-    };
+    const deleteMember = async (memberId) => {
+        // Remove member from Firestore using document ID
+        const memberDocRef = doc(db, "team_members", memberId);
+        await deleteDoc(memberDocRef);
 
-    const deleteMember = (indexToRemove) => {
-        setMembers(members.filter((_, index) => index !== indexToRemove));
+        // Remove member from local state
+        setMembers(members.filter(member => member.id !== memberId));
     };
 
     const toggleEdit = () => {
@@ -87,19 +89,19 @@ const TeamMemberPage = () => {
                 )}
             </div>
             <div className="content-container">
-                <button className="sortButton" onClick={sortMembersByName}>
+                <button className="sortButton" onClick={() => setMembers([...members].sort((a, b) => a.name.localeCompare(b.name)))}>
                     Sort by Name
                 </button>
                 <ul className="memberList">
-                    {members.map((member, index) => (
-                        <li className="memberItem" key={index}>
+                    {members.map((member) => (
+                        <li className="memberItem" key={member.id}>
                             <div className="avatar" style={{ backgroundColor: member.color }}>{member.initials}</div>
                             <div className="memberDetails">
                                 <span>{member.name}</span> - <span>{member.email}</span>
                             </div>
                             <button 
                                 className="deleteButton" 
-                                onClick={() => deleteMember(index)}
+                                onClick={() => deleteMember(member.id)}
                             >
                                 Delete
                             </button>
