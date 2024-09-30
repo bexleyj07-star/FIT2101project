@@ -26,13 +26,12 @@ const Sprint = () => {
     const [sprintStart, setStart] = useState("");
     const [sprintEnd, setEnd] = useState("");
     const [sprintTasks, setSprintTasks] = useState(null);
+    const [isListView, setIsListView] = useState(true);
     const navigate = useNavigate();
     const param = useParams();
 
-    const SprintItem = ({ sprint, onDelete, onView, onChange}) => {
+    const SprintListItem = ({ sprint, onDelete, onView, onChange}) => {
         const [isModalOpen, setIsModalOpen] = useState(false);
-
-
         return(
           <div className="sprint-item">
             <h3 className="sprint-name">{sprint.name}</h3>
@@ -50,14 +49,49 @@ const Sprint = () => {
           </div>
         );
     };
+
+    const SprintCardItem = ({ sprint, onDelete, onView, onChange}) => {
+        const [isModalOpen, setIsModalOpen] = useState(false);
+        return(
+            <div className="sprint-card">
+              <h3 className="sprint-name">{sprint.name}</h3>
+              <p className="sprint-date">{formatDate(sprint.startDate)}</p> 
+              <p className="sprint-date">{formatDate(sprint.endDate)}</p>
+              <button className = "view-button-card" onClick={() => onView(sprint.id)}>View Sprint</button>
+              <button className="add-tasks-button-card" onClick={() => setIsModalOpen(true)}>Add Tasks</button>
+              <button className="delete-button-card" onClick={() => onDelete(sprint.id)}>Delete</button>
+              {isModalOpen && (
+                  <TaskModal
+                  sprint={sprint}
+                  onClose={() => setIsModalOpen(false)}
+                  />
+              )}
+            </div>
+          );
+    }; 
+
       
     const ListView = ({ sprints, onDelete, onView, onChange }) => (
         <div className="list-view">
           {sprints.slice().reverse().map(sprint => (
-            <SprintItem key={sprint.id} sprint={sprint} onDelete={onDelete} onView={() => onView(sprint.id)} onChange={onChange} />
+            <SprintListItem key={sprint.id} sprint={sprint} onDelete={onDelete} onView={() => onView(sprint.id)} onChange={onChange} />
           ))}
         </div>
     );
+
+    const CardView = ({ sprints, onDelete, onView, onChange }) => (
+        <div className="card-view">
+          {sprints.slice().reverse().map(sprint => (
+            <div key={sprint.id} className="sprint-card">
+                <SprintCardItem key={sprint.id} sprint={sprint} onDelete={onDelete} onView={() => onView(sprint.id)} onChange={onChange} />
+            </div>
+          ))}
+        </div>
+    );
+
+    const ToggleView = () => {
+        setIsListView(prevState => !prevState);
+    }
       
     const viewSprint = (id) => {
         console.log("Navigating to sprint with id:", id);
@@ -131,8 +165,6 @@ const Sprint = () => {
             console.error('Error fetching sprints:', error);
           }
     };
-
-    
       
     // makes sure that the sprints appear when the page is loaded
     useEffect(() => {
@@ -172,7 +204,12 @@ const Sprint = () => {
             </div>
 
             <h2>Sprints</h2>
-            <ListView sprints={sprints} onDelete={deleteSprint} onView={viewSprint} />
+            <button className="switch-button" onClick={ToggleView}> Switch view </button>
+            {isListView ? (
+                <ListView sprints={sprints} onDelete={deleteSprint} onView={viewSprint} />
+            ) : (
+                <CardView sprints={sprints} onDelete={deleteSprint} onView={viewSprint} />
+            )}
         </div>
     )
 }
