@@ -8,21 +8,29 @@ const TaskModal = ({ sprint, onClose }) => {
   const [availableTasks, setAvailableTasks] = useState([]);
   const [assignedTasks, setAssignedTasks] = useState([]);
 
-  // Fetch available tasks from the database
+  // Fetching available tasks from the database
   const fetchAvailableTasks = async () => {
     try {
       const tasksSnapshot = await getDocs(collection(db, 'available_tasks')); // gets tasks
+      // creating list of tasks
       const tasksList = tasksSnapshot.docs.map(doc => ({
         id: doc.id,
-        description: doc.data().description,
-        status: doc.data().status
+        Description: doc.data().Description,
+        Status: doc.data().Status,
+        BugStory: doc.data().BugStory,
+        AssignedTeamMembers: doc.data().AssignedTeamMembers,
+        StoryPoints: doc.data().StoryPoints,
+        Tags: doc.data().Tags,
+        Priority: doc.data().Priority
+
       }));
-      setAvailableTasks(tasksList);
+      setAvailableTasks(tasksList); // sets the available tasks to match those in firestore
     } catch (error) {
       console.error('Error fetching tasks:', error);
     }
   };
 
+  // Fetching the assigned tasks for a specific sprint
   const fetchAssignedTasks = async () => {
     try {
         const sprintDoc = await getDoc(doc(db, 'sprints', sprint.id));
@@ -30,7 +38,7 @@ const TaskModal = ({ sprint, onClose }) => {
         if (sprintDoc.exists()) {
           // Retrieve tasks stored in the sprint document
           const sprintData = sprintDoc.data();
-          const tasksList = sprintData.sprintTasks || []; // Assuming tasks are stored as an array
+          const tasksList = sprintData.sprintTasks || []; // fallback is an empty array
   
           // Set the assigned tasks state
           setAssignedTasks(tasksList);
@@ -42,6 +50,7 @@ const TaskModal = ({ sprint, onClose }) => {
       }
   }
 
+  // Function that allows the available tasks and assigned tasks to be fetched on load
   useEffect(() => {
     fetchAvailableTasks();
     fetchAssignedTasks();
@@ -80,8 +89,8 @@ const TaskModal = ({ sprint, onClose }) => {
             <h3>Available Tasks</h3>
             <ul className='no-bullets'>
               {availableTasks.map(task => (
-                <li key={task.id}>
-                  {task.description}
+                <li key={task.id} className='task-item'>
+                  {task.Description} - {task.StoryPoints} points 
                   <button className = "assign-button" onClick={() => allocateTask(task)}>+</button>
                 </li>
               ))}
@@ -91,7 +100,7 @@ const TaskModal = ({ sprint, onClose }) => {
             <h3>Assigned Tasks</h3>
             <ul className='no-bullets'>
               {assignedTasks.map(task => (
-                <li key={task.id}>{task.description}</li>
+                <li key={task.id} className='task-item'>{task.Description} - {task.StoryPoints} points </li>
               ))}
             </ul>
           </div>
