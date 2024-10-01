@@ -272,7 +272,6 @@ const ProductBacklog = () => {
         <table style={styles.table}>
           <thead>
             <tr>
-              <th style={styles.th}>ID</th>
               <th style={styles.th}>Description</th>
               <th style={styles.th}>Bug / story</th>
               <th style={styles.th}>Story points</th>
