@@ -1,40 +1,55 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom'; // For navigation after login
-import leftImage from './pic1.png';
 import './Login.css';
+import { db } from '../firebase.js'
+import { collection, getDocs } from 'firebase/firestore';
 
-//store users - currently just all our team members. Can add more.
-const users = [
-  { username: 'liang', password: 'chen' },
-  { username: 'thomas', password: 'pratt' },
-  { username: 'bexley', password: 'jai' },
-  { username: 'blake', password: 'matheson' },
-  { username: 'yiyou', password: 'xu' },
-  { username: 'Rishard', password: 'Jafferjee'}
-];
-
-//store names for admins. Can change when needed.
-const admins = [
-  { username: 'admin', password: 'password' },
-];
 
 //Component for login
-const Login = ({ setIsLoggedIn }) => {
+const Login = ({ setIsLoggedIn, setIsAdmin }) => {
 
-   //state varible for username
+    //state varible for username
   const [username, setUsername] = useState('');
   //state variable for password
   const [password, setPassword] = useState('');
   //state variable for when they enter wrong user/password
   const [error, setError] = useState('');
   //keeps track weather we are entering as a admin or a user. Set to false at start.
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [isAdmin, setIsAdminState] = useState(false);
   const navigate = useNavigate(); // To navigate after successful login
 
-  const handleSubmit = (e) => {
+  const getUsersFromFirebase = async () => {
+    // Get infro from database
+    const usersReference = await getDocs(collection(db, 'team_members'));
+    const users = [];
+    usersReference.forEach((doc) => {
+      // Add each user from data base into this array
+      users.push({ username: doc.data().email, password: doc.data().password || doc.id });
+    });
+    return users
+  }
+
+  const getAdminsFromFirebase = async () => {
+    // Get infro from database
+    const adminsReference = await getDocs(collection(db, 'admins'));
+    const admins = [];
+    adminsReference.forEach((doc) => {
+      // Add each admin from data base into this array
+      admins.push({ username: doc.data().user, password: doc.data().password || doc.id });
+    });
+    return admins
+  }
+
+  const handleSubmit = async (e) => {
     e.preventDefault(); //stops the form from refreshing the page
     //checks if isAdmin set to true, if so then userList is set to the admins list, otherwise its user list
-    const userList = isAdmin ? admins : users;
+    let userList;
+    if (!isAdmin) {
+      userList = await getUsersFromFirebase();
+    } else {
+      userList = await getAdminsFromFirebase();
+    }
+
     //searches the list for a username and password that match from what was entered in the login form
     const user = userList.find(
       (user) => user.username === username && user.password === password
@@ -43,6 +58,7 @@ const Login = ({ setIsLoggedIn }) => {
     if (user) {
       console.log(`${isAdmin ? 'Admin' : 'User'} login successful!`);
       setIsLoggedIn(true); // Update login state
+      if (isAdmin) setIsAdmin(true); // Now it proplty sets admin
       navigate('/sprints'); // Redirect to sprint page
     } else {
       setError('Invalid username or password');
@@ -53,16 +69,14 @@ const Login = ({ setIsLoggedIn }) => {
   };
 
   const toggleAdminLogin = () => {
-    setIsAdmin(!isAdmin);
-    setError('');
-    setUsername('');
-    setPassword('');
+    setIsAdminState(!isAdmin); 
+    setError(''); 
+    setUsername(''); 
+    setPassword(''); 
   };
 
   return (
     <div className="container">
-      {/*Main title of the page*/}
-      <h1 className="title">MAKE IT SPIN</h1> 
       <div className="login-container">
         <form onSubmit={handleSubmit} className="form">
           {/*chenges the top to say Admin or user login depending on what isAdmin is*/}
@@ -73,7 +87,6 @@ const Login = ({ setIsLoggedIn }) => {
             <input
               type="text"
               value={username}
-              //updates password
               onChange={(e) => setUsername(e.target.value)}
               className="input"
             />
@@ -83,7 +96,6 @@ const Login = ({ setIsLoggedIn }) => {
             <input
               type="password"
               value={password}
-              //updates password
               onChange={(e) => setPassword(e.target.value)}
               className="input"
             />
@@ -94,10 +106,6 @@ const Login = ({ setIsLoggedIn }) => {
             Switch to {isAdmin ? 'User' : 'Admin'} Login
           </button>
         </form>
-      </div>
-      <div className="image-container">
-        {/*Small image below login form*/}
-        <img src={leftImage} alt="Logo" className="small-image" />
       </div>
     </div>
   );

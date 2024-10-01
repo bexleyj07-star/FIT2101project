@@ -1,36 +1,54 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { collection, getDocs, addDoc, deleteDoc, doc } from "firebase/firestore"; 
+import { db } from '../firebase'; 
 import './TeamMemberPageStyles.css';
 
 const TeamMemberPage = () => {
-    const [members, setMembers] = useState([
-        { initials: 'LC', name: 'Liang Chen', email: 'liang.chen@example.com', color: '#f44336' },
-        { initials: 'BD', name: "Bexley Jai D'Rozario", email: 'bexley.jai@example.com', color: '#9c27b0' },
-        { initials: 'BM', name: 'Blake Matheson', email: 'blake.matheson@example.com', color: '#2196f3' },
-        { initials: 'RJ', name: 'Rishard Jaffereje', email: 'rishard.jaffereje@example.com', color: '#ff9800' },
-        { initials: 'TP', name: 'Thomas Pratt', email: 'thomas.pratt@example.com', color: '#3f51b5' },
-        { initials: 'YX', name: 'Yiyou Xu', email: 'yiyou.xu@example.com', color: '#ffeb3b' }
-    ]);
-
+    const [members, setMembers] = useState([]);
     const [teamName, setTeamName] = useState("Team Name");
-    const [teamDescription, setTeamDescription] = useState("Team description goes here. Team description goes here. Team description goes here.");
+    const [teamDescription, setTeamDescription] = useState("Team description goes here.");
     const [isEditing, setIsEditing] = useState(false);
-    const [showEmail, setShowEmail] = useState(false); // New state for toggling between name and email
+    const [showAddMemberForm, setShowAddMemberForm] = useState(false); 
+    const [newMemberName, setNewMemberName] = useState(''); 
+    const [newMemberEmail, setNewMemberEmail] = useState(''); 
 
-    const addMember = () => {
-        const name = window.prompt('Enter the name of the new member:');
-        const email = window.prompt('Enter the email of the new member:');
+    useEffect(() => {
 
-        if (name && email) {
-            const initials = name.split(' ').map(word => word[0]).join(''); // Generate initials from name
-            const newMember = { initials, name, email, color: '#4caf50' };
-            setMembers([...members, newMember]);
+        const fetchMembers = async () => {
+            const membersCollection = collection(db, "team_members");
+            const membersSnapshot = await getDocs(membersCollection);
+            const membersList = membersSnapshot.docs.map(doc => ({
+                id: doc.id, 
+                ...doc.data() 
+            }));
+            setMembers(membersList); 
+        };
+        fetchMembers();
+    }, []); 
+
+    const handleAddMember = async (e) => {
+        e.preventDefault();
+        if (newMemberName && newMemberEmail) {
+            const initials = newMemberName.split(' ').map(word => word[0]).join('');
+            const newMember = { initials, name: newMemberName, email: newMemberEmail, color: '#4caf50', password: '12345' };
+
+            const docRef = await addDoc(collection(db, "team_members"), newMember);
+
+            setMembers([...members, { ...newMember, id: docRef.id }]);
+
+            setNewMemberName('');
+            setNewMemberEmail('');
+            setShowAddMemberForm(false);
         } else {
             alert('Both name and email are required to add a new member.');
         }
     };
 
-    const deleteMember = (indexToRemove) => {
-        setMembers(members.filter((_, index) => index !== indexToRemove));
+    const deleteMember = async (memberId) => {
+        const memberDocRef = doc(db, "team_members", memberId);
+        await deleteDoc(memberDocRef);
+
+        setMembers(members.filter(member => member.id !== memberId));
     };
 
     const toggleEdit = () => {
@@ -43,10 +61,6 @@ const TeamMemberPage = () => {
 
     const handleDescriptionChange = (e) => {
         setTeamDescription(e.target.value);
-    };
-
-    const toggleShowEmail = () => {
-        setShowEmail(!showEmail); // Toggle between showing name and email
     };
 
     return (
@@ -76,26 +90,53 @@ const TeamMemberPage = () => {
                 )}
             </div>
             <div className="content-container">
-                <button className="toggleButton" onClick={toggleShowEmail}>
-                    {showEmail ? 'List by Name' : 'List by Email'}
+                <button className="sortButton" onClick={() => setMembers([...members].sort((a, b) => a.name.localeCompare(b.name)))}>
+                    Sort by Name
                 </button>
                 <ul className="memberList">
-                    {members.map((member, index) => (
-                        <li className="memberItem" key={index}>
+                    {members.map((member) => (
+                        <li className="memberItem" key={member.id}>
                             <div className="avatar" style={{ backgroundColor: member.color }}>{member.initials}</div>
                             <div className="memberDetails">
-                                {showEmail ? <span>{member.email}</span> : <span>{member.name}</span>}
+                                <span>{member.name}</span> - <span>{member.email}</span>
                             </div>
                             <button 
                                 className="deleteButton" 
-                                onClick={() => deleteMember(index)}
+                                onClick={() => deleteMember(member.id)}
                             >
                                 Delete
                             </button>
                         </li>
                     ))}
                 </ul>
-                <button className="addButton" onClick={addMember}>Add people</button>
+                
+                {/* Add Member Form */}
+                {showAddMemberForm ? (
+                    <form className="addMemberForm" onSubmit={handleAddMember}>
+                        <input 
+                            type="text" 
+                            placeholder="Enter name" 
+                            value={newMemberName} 
+                            onChange={(e) => setNewMemberName(e.target.value)}
+                            className="inputField"
+                        />
+                        <input 
+                            type="email" 
+                            placeholder="Enter email" 
+                            value={newMemberEmail} 
+                            onChange={(e) => setNewMemberEmail(e.target.value)}
+                            className="inputField"
+                        />
+                        <button type="submit" className="saveButton">Add Member</button>
+                        <button type="button" className="cancelButton" onClick={() => setShowAddMemberForm(false)}>
+                            Cancel
+                        </button>
+                    </form>
+                ) : (
+                    <button className="addButton" onClick={() => setShowAddMemberForm(true)}>
+                        Add people
+                    </button>
+                )}
             </div>
         </div>
     );

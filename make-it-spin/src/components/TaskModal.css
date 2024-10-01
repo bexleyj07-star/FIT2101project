@@ -1,0 +1,83 @@
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    position: relative;
+    width: 800px;
+    align-items: center;
+}
+
+.done-button {
+    background-color: lightblue ;
+    border: none;
+    color: white;
+    padding: 5px 10px; 
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem; 
+    margin-right: 20px;
+}
+
+.task-item {
+    display: flex;
+    justify-content: space-between; 
+    align-items: center; 
+    padding: 10px 0; 
+  }
+
+.cancel-button {
+    background-color: red;
+    border: none;
+    color: white;
+    padding: 5px 10px; 
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem; 
+}
+
+
+.task-columns {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch; 
+    justify-content: flex-start; 
+    padding: 20px; 
+  }
+
+.task-column {
+    flex: 1; 
+    border: 1px solid #ccc; 
+    border-radius: 8px; 
+    padding: 16px; 
+    background-color: #f9f9f9; 
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); 
+    margin: 10px;
+}
+
+.no-bullets {
+    list-style-type:none;
+}
+
+.assign-button {
+    background-color: #228B22;
+    border: none;
+    color: white;
+    padding: 5px 10px; 
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem; 
+    margin-left: 20px;
+}

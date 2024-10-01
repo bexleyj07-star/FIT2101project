@@ -35,13 +35,13 @@ var member_map = new Map(member_list);
 
 // page containing main content of team dashboard
 function TeamDashboardMain({start_date, end_date}) {
-    // format dates into Date objects
     const end_date_format = new Date(end_date);
     const start_date_format = new Date(start_date);
 
-    // convert time to milliseconds and get difference, divide by number of milliseconds in a day
-    // to get total days rounded
-    days = Math.round((end_date_format.getTime() - start_date_format.getTime())/(1000 * 60 * 60 * 24));
+    const end_time = end_date_format.getTime();
+    const start_time = start_date_format.getTime();
+
+    days = Math.round((end_time - start_time)/(1000 * 60 * 60 * 24));
 
     // get worklog collection's documents
     const getLogs = async () => {
