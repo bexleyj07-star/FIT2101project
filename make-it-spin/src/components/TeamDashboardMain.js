@@ -37,10 +37,13 @@ console.log(member_map);
 
 // page containing main content of team dashboard
 function TeamDashboardMain({start_date, end_date}) {
-    const end_date_format = Date(end_date);
-    const start_date_format = Date(start_date);
+    const end_date_format = new Date(end_date);
+    const start_date_format = new Date(start_date);
 
-    days = Math.round((end_date_format.getTime() - start_date_format.getTime())/(1000 * 60 * 60 * 24));
+    const end_time = end_date_format.getTime();
+    const start_time = start_date_format.getTime();
+
+    days = Math.round((end_time - start_time)/(1000 * 60 * 60 * 24));
 
     const getLogs = async () => {
     await getDocs(query(collection(db,"worklog")))
