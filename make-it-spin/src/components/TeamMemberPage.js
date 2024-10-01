@@ -132,7 +132,7 @@ const TeamMemberPage = () => {
                             Cancel
                         </button>
                     </form>
-                ) : (
+                ) : ( // Add Member Button
                     <button className="addButton" onClick={() => setShowAddMemberForm(true)}>
                         Add people
                     </button>
