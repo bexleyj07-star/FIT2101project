@@ -19,7 +19,7 @@ const formatDate = (dateString) => {
 };
 
 
-
+// Function that handles all functionality to do with sprints
 const Sprint = () => {
     const [sprints,setSprints] = useState([]);
     const [sprintName, setName] = useState("");
@@ -30,6 +30,7 @@ const Sprint = () => {
     const navigate = useNavigate();
     const param = useParams();
 
+    // function to show sprint items when in list view 
     const SprintListItem = ({ sprint, onDelete, onView, onChange}) => {
         const [isModalOpen, setIsModalOpen] = useState(false);
         return(
@@ -37,19 +38,21 @@ const Sprint = () => {
             <h3 className="sprint-name">{sprint.name}</h3>
             <p className="sprint-date">{formatDate(sprint.startDate)}</p> 
             <p className="sprint-date">{formatDate(sprint.endDate)}</p>
-            <button className = "view-button" onClick={() => onView(sprint.id)}>View Sprint</button>
-            <button className="add-tasks-button" onClick={() => setIsModalOpen(true)}>Add Tasks</button>
-            <button className="delete-button" onClick={() => onDelete(sprint.id)}>Delete</button>
+            <button className = "view-button" onClick={() => onView(sprint.id)}>View Sprint</button> {/* Button to view this sprints kanban board */}
+            <button className="add-tasks-button" onClick={() => setIsModalOpen(true)}>Add Tasks</button> {/* Button that triggers the task adding modal */}
+            <button className="delete-button" onClick={() => onDelete(sprint.id)}>Delete</button> {/* Button to delete the sprint */}
+            {/* Checking if the modal is set to open, if so, display it */}
             {isModalOpen && (
                 <TaskModal
                 sprint={sprint}
-                onClose={() => setIsModalOpen(false)}
+                onClose={() => setIsModalOpen(false)} 
                 />
             )}
           </div>
         );
     };
 
+    // function to show sprint items when in card view, works the same way as the list item, but different CSS styling
     const SprintCardItem = ({ sprint, onDelete, onView, onChange}) => {
         const [isModalOpen, setIsModalOpen] = useState(false);
         return(
@@ -70,7 +73,7 @@ const Sprint = () => {
           );
     }; 
 
-      
+    // showing the sprints in list view 
     const ListView = ({ sprints, onDelete, onView, onChange }) => (
         <div className="list-view">
           {sprints.slice().reverse().map(sprint => (
@@ -79,6 +82,7 @@ const Sprint = () => {
         </div>
     );
 
+    // showing the sprints in card view
     const CardView = ({ sprints, onDelete, onView, onChange }) => (
         <div className="card-view">
           {sprints.slice().reverse().map(sprint => (
@@ -89,13 +93,14 @@ const Sprint = () => {
         </div>
     );
 
+    // function to toggle between list and card view 
     const ToggleView = () => {
-        setIsListView(prevState => !prevState);
+        setIsListView(prevState => !prevState); // toggling the view
     }
       
     const viewSprint = (id) => {
-        console.log("Navigating to sprint with id:", id);
-        navigate(`/kanban/${id}`);
+        console.log("Navigating to sprint with id:", id); // Making sure it is working
+        navigate(`/kanban/${id}`); // Navigates to the kanban board for this specific sprint
     };
 
     const addSprint = async () => {
@@ -103,17 +108,18 @@ const Sprint = () => {
         const sprintStartDate = new Date(sprintStart);
         const sprintEndDate = new Date(sprintEnd);
         
-        // Ensure sprintStart and sprintEnd are valid dates
+        // Ensure sprintStart and sprintEnd are valid dates (end must be after start and both must be in the future)
         if (sprintStartDate > today && sprintEndDate > today && sprintEndDate > sprintStartDate) {
             try {
+                // adding to document to the firestore 
                 const sprintRef = await addDoc(collection(db, "sprints"), {
                     sprintName: sprintName,
                     sprintStart: sprintStart,
                     sprintEnd: sprintEnd,
-                    sprintTasks: [],
+                    sprintTasks: [], // empty tasks list initally
                 });
     
-                // Updating local storage with sprints
+                // updating local storage with sprints
                 setSprints(prevSprints => [
                     ...prevSprints,
                     {
@@ -136,18 +142,20 @@ const Sprint = () => {
             alert("Enter a valid date");
         }
     };
+
     // function to delete sprints. Deletes from database.
     const deleteSprint = async (sprintId) => {
         try{
-            const sprintRef = doc(db, "sprints", sprintId);
+            const sprintRef = doc(db, "sprints", sprintId); // gets a reference to the relevant sprint
             
             await deleteDoc(sprintRef); // deletes the document 
             
-            setSprints(prevSprints => prevSprints.filter(sprint => sprint.id !== sprintId)); // this removes the sprint
+            setSprints(prevSprints => prevSprints.filter(sprint => sprint.id !== sprintId)); // this removes the sprint from local storage
         } catch (e) {
             console.error("Error deleting document: ", e);
         }
     };
+    
     // fetches the sprints to display them
     const fetchSprints = async () => {
         try {

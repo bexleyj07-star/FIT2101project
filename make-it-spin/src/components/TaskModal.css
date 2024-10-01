@@ -4,14 +4,14 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent overlay */
+    background-color: rgba(0, 0, 0, 0.5);
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
-
 .modal-content {
+
     background: white;
     padding: 20px;
     border-radius: 8px;
@@ -24,23 +24,29 @@
     background-color: lightblue ;
     border: none;
     color: white;
-    padding: 5px 10px; /* Adjust padding for a smaller button */
+    padding: 5px 10px; 
     border-radius: 4px;
     cursor: pointer;
     font-size: 0.8rem; 
     margin-right: 20px;
 }
 
+.task-item {
+    display: flex;
+    justify-content: space-between; 
+    align-items: center; 
+    padding: 10px 0; 
+  }
+
 .cancel-button {
     background-color: red;
     border: none;
     color: white;
-    padding: 5px 10px; /* Adjust padding for a smaller button */
+    padding: 5px 10px; 
     border-radius: 4px;
     cursor: pointer;
-    font-size: 0.8rem; /* Slightly smaller font size for the button */
+    font-size: 0.8rem; 
 }
-
 
 
 .task-columns {
@@ -52,7 +58,6 @@
   }
 
 .task-column {
- 
     flex: 1; 
     border: 1px solid #ccc; 
     border-radius: 8px; 
@@ -70,7 +75,7 @@
     background-color: #228B22;
     border: none;
     color: white;
-    padding: 5px 10px; /* Adjust padding for a smaller button */
+    padding: 5px 10px; 
     border-radius: 4px;
     cursor: pointer;
     font-size: 0.8rem; 
