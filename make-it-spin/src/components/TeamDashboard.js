@@ -10,6 +10,19 @@ function TeamDashboard() {
     );
 }
 
+// modal component
+function Modal() {
+    // constant for state of modal window
+    const [open,setOpen] = useState(false);
+    const handleOpen = () => setOpen(true);
+    const handleClose = () => setOpen(false);
+
+    return(
+        <div>
+             
+        </div>
+    )
+}
 
 // function for date input
 function EnterDateRange() {
@@ -17,7 +30,11 @@ function EnterDateRange() {
     const [submitted, setSubmitted] = useState(false);
 
     // set state of dates using function setDates 
-    const [dates, setDates] = useState({start_date: '', end_date: ''})
+    const [dates, setDates] = useState({start_date: '', end_date: ''});
+
+    // set boundary dates
+    const boundary_date = new Date('2024-06-01T00:00:00');
+    const curr_date = Date.now();
 
     // handle date from form
     function handleDate(e){
@@ -32,10 +49,23 @@ function EnterDateRange() {
         const start_date = formData.get("start_date");
         const end_date = formData.get("end_date");
 
-        if (start_date == ""){
+        console.log(start_date);
+        console.log(boundary_date);
+
+        // convert date to Date object
+        const start_date_convert = new Date(start_date);
+        const end_date_convert = new Date(end_date);
+
+        // check for empty fields and valid input
+        if (start_date === "" || start_date_convert < boundary_date){
             alert("Invalid start date");
-        } else if (end_date == ""){
+            return false;
+        } else if (end_date === "" || end_date_convert > curr_date){
             alert("Invalid end date");
+            return false;
+        } else if (start_date_convert > end_date_convert){
+            alert("Invalid date range");
+            return false;
         }
 
         // set state of date variable
