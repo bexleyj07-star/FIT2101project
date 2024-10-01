@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect } from "react";
+import React, { useEffect } from "react";
 import "./TeamDashboardMain.css";
 
 import { collection, getDocs, query } from "firebase/firestore";
@@ -23,7 +23,7 @@ memberInfoSnapshot.forEach((doc) => {
     var member = {
         name: member_name,
         email: member_email,
-        avg: 0
+        total: 0
     };
 
     // push object into array with email as key (primary key)
@@ -32,8 +32,6 @@ memberInfoSnapshot.forEach((doc) => {
 
 // turn member array into map   
 var member_map = new Map(member_list);
-
-console.log(member_map);
 
 // page containing main content of team dashboard
 function TeamDashboardMain({start_date, end_date}) {
@@ -45,13 +43,16 @@ function TeamDashboardMain({start_date, end_date}) {
 
     days = Math.round((end_time - start_time)/(1000 * 60 * 60 * 24));
 
+    // get worklog collection's documents
     const getLogs = async () => {
     await getDocs(query(collection(db,"worklog")))
         .then((logInfoSnapshot) => {
+            // for each document in snapshot
             logInfoSnapshot.forEach((doc) => {
                     // retrieve date into constant
                     const log_date = Date.parse(doc.data().date);
 
+                    // if the log date is outside of what we want, return
                     if (start_date_format > log_date || end_date_format < log_date){
                         return;
                     };
@@ -59,13 +60,16 @@ function TeamDashboardMain({start_date, end_date}) {
                     // retrieve attributes into constants
                     const log_email = doc.data().user_email;
 
+                    // convert hours to num
                     const log_hours = Number(doc.data().hours); 
-                                                                    
-                    member_map.get(log_email)['avg'] += log_hours;
+                                                            
+                    // add hours to total hours worked
+                    member_map.get(log_email)['total'] += log_hours;
             })
         })
     }
 
+    // run getLogs on every render
     useEffect(()=>{
         getLogs();
     });
@@ -92,6 +96,7 @@ function TeamMembers(){
     )
 }
 
+// section displaying list members
 function ListMembers(){
     return <table>
     <thead>
@@ -106,7 +111,7 @@ function ListMembers(){
             <tr key={key}>
                 <td>{value.name}</td>
                 <td>{value.email}</td>
-                <td>{value.avg / days}</td>
+                <td>{value.total / days}</td>
             </tr>
         ))}
     </tbody>
