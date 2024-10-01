@@ -10,20 +10,6 @@ function TeamDashboard() {
     );
 }
 
-// modal component
-function Modal() {
-    // constant for state of modal window
-    const [open,setOpen] = useState(false);
-    const handleOpen = () => setOpen(true);
-    const handleClose = () => setOpen(false);
-
-    return(
-        <div>
-             
-        </div>
-    )
-}
-
 // function for date input
 function EnterDateRange() {
     // set state of submitted using function setSubmitted
