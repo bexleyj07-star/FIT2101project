@@ -6,6 +6,9 @@ import { db } from "../firebase.js";
 // initial array of members
 var member_list = [];
 
+// date range
+var days;
+
 // snapshot all members
 const memberInfo = query(collection(db,"team_members"));
 const memberInfoSnapshot = await getDocs(memberInfo);
@@ -34,25 +37,30 @@ console.log(member_map);
 
 // page containing main content of team dashboard
 function TeamDashboardMain({start_date, end_date}) {
-        const getLogs = async () => {
-        await getDocs(query(collection(db,"worklog")))
-            .then((logInfoSnapshot) => {
-                logInfoSnapshot.forEach((doc) => {
-                        // retrieve date into constant
-                        const log_date = Date.parse(doc.data().date);
+    const end_date_format = Date(end_date);
+    const start_date_format = Date(start_date);
 
-                        if (Date(start_date) > log_date || Date(end_date) < log_date){
-                            return;
-                        };
+    days = Math.round((end_date_format.getTime() - start_date_format.getTime())/(1000 * 60 * 60 * 24));
 
-                        // retrieve attributes into constants
-                        const log_email = doc.data().user_email;
+    const getLogs = async () => {
+    await getDocs(query(collection(db,"worklog")))
+        .then((logInfoSnapshot) => {
+            logInfoSnapshot.forEach((doc) => {
+                    // retrieve date into constant
+                    const log_date = Date.parse(doc.data().date);
 
-                        const log_hours = Number(doc.data().hours); 
-                                                                        
-                        member_map.get(log_email)['avg'] += log_hours;
-                })
+                    if (start_date_format > log_date || end_date_format < log_date){
+                        return;
+                    };
+
+                    // retrieve attributes into constants
+                    const log_email = doc.data().user_email;
+
+                    const log_hours = Number(doc.data().hours); 
+                                                                    
+                    member_map.get(log_email)['avg'] += log_hours;
             })
+        })
     }
 
     useEffect(()=>{
@@ -82,11 +90,24 @@ function TeamMembers(){
 }
 
 function ListMembers(){
-    return Array.from(member_map).map(([key,value]) => {
-        return <Fragment>
-            <text>{value.name} {value.email} {value.avg}</text>
-        </Fragment>
-    });
+    return <table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Average Time</th>
+        </tr>
+    </thead>
+    <tbody>
+        {Array.from(member_map).map(([key, value]) => (
+            <tr key={key}>
+                <td>{value.name}</td>
+                <td>{value.email}</td>
+                <td>{value.avg / days}</td>
+            </tr>
+        ))}
+    </tbody>
+</table>
 }
 
 export default TeamDashboardMain;
