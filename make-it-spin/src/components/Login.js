@@ -1,37 +1,34 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom'; // For navigation after login
-import leftImage from './pic1.png';
 import './Login.css';
 import { db } from '../firebase.js'
 import { collection, getDocs } from 'firebase/firestore';
 
 
 //Component for login
-const Login = ({ setIsLoggedIn }) => {
+const Login = ({ setIsLoggedIn, setIsAdmin }) => {
 
-   //state varible for username
+    //state varible for username
   const [username, setUsername] = useState('');
   //state variable for password
   const [password, setPassword] = useState('');
   //state variable for when they enter wrong user/password
   const [error, setError] = useState('');
   //keeps track weather we are entering as a admin or a user. Set to false at start.
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [isAdmin, setIsAdminState] = useState(false);
   const navigate = useNavigate(); // To navigate after successful login
-  const [users, setUsers] = useState([]); // Added a state for users fetched from our firebase database
-  const [admins, setAdmins] = useState([]); // Added a state for admins fetched from our firebase database
 
   const getUsersFromFirebase = async () => {
-      // Get infro from database
-      const usersReference = await getDocs(collection(db, 'team_members'));
-      const users = [];
-      usersReference.forEach((doc) => {
-        // Add each user from data base into this array
-        users.push({ username: doc.data().email, password: doc.data().password || doc.id });
-      });
-      return users
-    }
-  
+    // Get infro from database
+    const usersReference = await getDocs(collection(db, 'team_members'));
+    const users = [];
+    usersReference.forEach((doc) => {
+      // Add each user from data base into this array
+      users.push({ username: doc.data().email, password: doc.data().password || doc.id });
+    });
+    return users
+  }
+
   const getAdminsFromFirebase = async () => {
     // Get infro from database
     const adminsReference = await getDocs(collection(db, 'admins'));
@@ -48,7 +45,7 @@ const Login = ({ setIsLoggedIn }) => {
     //checks if isAdmin set to true, if so then userList is set to the admins list, otherwise its user list
     let userList;
     if (!isAdmin) {
-      userList = await getUsersFromFirebase(); 
+      userList = await getUsersFromFirebase();
     } else {
       userList = await getAdminsFromFirebase();
     }
@@ -61,6 +58,7 @@ const Login = ({ setIsLoggedIn }) => {
     if (user) {
       console.log(`${isAdmin ? 'Admin' : 'User'} login successful!`);
       setIsLoggedIn(true); // Update login state
+      if (isAdmin) setIsAdmin(true); // Now it proplty sets admin
       navigate('/sprints'); // Redirect to sprint page
     } else {
       setError('Invalid username or password');
@@ -71,10 +69,10 @@ const Login = ({ setIsLoggedIn }) => {
   };
 
   const toggleAdminLogin = () => {
-    setIsAdmin(!isAdmin);
-    setError('');
-    setUsername('');
-    setPassword('');
+    setIsAdminState(!isAdmin); 
+    setError(''); 
+    setUsername(''); 
+    setPassword(''); 
   };
 
   return (
@@ -89,7 +87,6 @@ const Login = ({ setIsLoggedIn }) => {
             <input
               type="text"
               value={username}
-              //updates password
               onChange={(e) => setUsername(e.target.value)}
               className="input"
             />
@@ -99,7 +96,6 @@ const Login = ({ setIsLoggedIn }) => {
             <input
               type="password"
               value={password}
-              //updates password
               onChange={(e) => setPassword(e.target.value)}
               className="input"
             />

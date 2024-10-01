@@ -1,6 +1,5 @@
 table {
     border-collapse: collapse;
-    border: 2px solid rgb(145, 32, 32);
     font-family: sans-serif;
     font-size: 0.8rem;
     letter-spacing: 1px;
@@ -10,15 +9,15 @@ table {
 }
 thead,
 tfoot {
-    background-color: rgb(32, 108, 141);
+    background-color: rgb(73, 147, 179);
 }
 th,
 td {
-    border: 1px solid rgb(87, 38, 38);
+    border: none;
     padding: 8px 10px;
 }
-tbody > tr:nth-of-type(even) {
-    background-color: rgb(31, 47, 112);
+tbody {
+    background-color: rgb(255, 255, 255);
 }
   
 tfoot th {
