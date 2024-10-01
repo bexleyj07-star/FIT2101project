@@ -9,8 +9,9 @@ import { useParams } from 'react-router-dom';
 const Kanban = () => {
     const { id } = useParams();
     const [sprint,setSprint] = useState(null);
-    console.log(id);
+    const navigate = useNavigate();
 
+    // Function to fetch the sprint for which the kanban board should relate to
     const fetchSprint = async(id) => {
         try{
             const sprintDoc = doc(db, 'sprints', id);
@@ -25,10 +26,12 @@ const Kanban = () => {
         }
     }
 
+    // Ensuring the sprint is fetched on load
     useEffect(() => {
-        fetchSprint(id); // Call fetchSprint directly
+        fetchSprint(id); 
     }, [id]);
 
+    // Funciton to change a task status from 'not started' to 'in progress'
     const startTask = async (taskId) => {
         try {
             await fetchSprint(id);
@@ -50,6 +53,7 @@ const Kanban = () => {
         }
     };
 
+    // Funciton to change a task status from 'in progress' to 'done'
     const finishTask = async (taskId) => {
         try {
             await fetchSprint(id);
@@ -71,14 +75,21 @@ const Kanban = () => {
         }
     };
 
-    
+    // function to go back to sprints
+    const goBack = () => {
+        navigate('/sprints');
+    }
 
+    
+    // ensuring that the page doesnt crash if the sprint has not been found yet
     if (!sprint) {
         return <p>Loading sprint...</p>;
     }
 
     return(
         <div className = "kanban">
+            <h1>{sprint.sprintName}</h1>
+            <button className='go-back-button' onClick={goBack}>&#8592;</button>
             <div className="kanban-columns">
                 <div className="kanban-column">
                     <h3>Not started</h3>
