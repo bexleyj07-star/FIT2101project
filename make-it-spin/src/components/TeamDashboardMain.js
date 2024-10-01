@@ -111,7 +111,7 @@ function ListMembers(){
             <tr key={key}>
                 <td>{value.name}</td>
                 <td>{value.email}</td>
-                <td>{value.avg / days}</td>
+                <td>{value.total / days}</td>
             </tr>
         ))}
     </tbody>
