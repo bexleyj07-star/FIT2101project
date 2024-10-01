@@ -1,9 +1,9 @@
 .sprint-board {
     display: flex;
     flex-direction: column;
-    align-items: center; /* Center horizontally */
-    justify-content: flex-start; /* Align items at the top */
-    min-height: 100vh; /* Ensure it takes at least the full viewport height */
+    align-items: center; 
+    justify-content: flex-start; 
+    min-height: 100vh; 
     padding: 20px; 
   }
   
@@ -19,20 +19,35 @@
   .list-view {
     display: flex;
     flex-direction: column;
-    align-items: center; /* Center the list items horizontally */
+    align-items: center; 
     width: 100%;
   }
   
   .sprint-item {
     display: flex;
-    align-items: center; /* Align items vertically centered */
-    justify-content: center; /* Center items horizontally within the item */
-    border: 1px solid #ddd;
-    padding: 10px; /* Adjust padding for desired space inside the item */
-    margin: 10px 0; /* Adjust margin for vertical spacing between items */
-    width: 100%; /* Full width of the container */
-    max-width: 800px; /* Adjust max-width as needed */
-    box-sizing: border-box; /* Include padding and border in the element's total width and height */
+    align-items: center; 
+    justify-content: center; 
+    border: 1px solid white;
+    padding: 10px; 
+    margin: 10px 0; 
+    width: 100%; 
+    max-width: 800px; 
+    box-sizing: border-box; 
+    background-color: #f9f9f9;
+  }
+
+  .sprint-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center; 
+    justify-content: center; 
+    border: 1px solid white;
+    padding: 10px; 
+    margin: 10px 0; 
+    width: 100%; 
+    max-width: 200px; 
+    box-sizing: border-box; 
+    background-color: #f9f9f9;
   }
   
   .sprint-name {
@@ -40,6 +55,14 @@
     text-align: left; /* Align name to the left */
     margin-right: 20px; /* Space between name and date */
   }
+
+  .card-view {
+    display: flex;
+    flex-wrap: wrap; 
+    gap: 16px; 
+    padding: 16px;
+  }
+  
   
   .sprint-date {
     flex: 1; /* Allows space for the date */
@@ -51,24 +74,84 @@
     background-color: red;
     border: none;
     color: white;
-    padding: 5px 10px; /* Adjust padding for a smaller button */
+    padding: 5px 10px; 
     border-radius: 4px;
     cursor: pointer;
-    font-size: 0.8rem; /* Slightly smaller font size for the button */
+    font-size: 0.8rem; 
   }
   .add-button {
-    background-color: lightblue ; /* might change */
+    background-color: lightblue ; 
     width: 500px; 
     height: 50px;
-    font-size: 1.5rem; /* Larger font */
+    font-size: 1.5rem; 
+    border: none;
+    color: white;
+    padding: 5px 10px; 
+    border-radius: 4px;
+    cursor: pointer;
+
   }
   .view-button {
     background-color: lightblue ;
     border: none;
     color: white;
+    padding: 5px 10px; 
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem; 
+    margin-right: 20px;
+  }
+
+  .add-tasks-button {
+    background-color: #228B22;
+    border: none;
+    color: white;
     padding: 5px 10px; /* Adjust padding for a smaller button */
     border-radius: 4px;
     cursor: pointer;
-    font-size: 0.8rem; /* Slightly smaller font size for the button */
-    margin-right: 20px;
+    font-size: 0.8rem; 
+    margin-right: 10px;
   }
+
+  .delete-button-card {
+    background-color: red;
+    border: none;
+    color: white;
+    padding: 5px 10px; 
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem; 
+  }
+  
+  .view-button-card {
+    background-color: lightblue ;
+    border: none;
+    color: white;
+    padding: 5px 10px; 
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem; 
+    margin-bottom: 10px;
+  }
+
+  .add-tasks-button-card {
+    background-color: #228B22;
+    border: none;
+    color: white;
+    padding: 5px 10px; /* Adjust padding for a smaller button */
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem; 
+    margin-bottom: 10px;
+  }
+  .switch-button{
+    background-color: grey ;
+    border: none;
+    color: white;
+    padding: 5px 10px; 
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem; 
+  
+  }
+  
