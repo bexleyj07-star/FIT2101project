@@ -18,22 +18,23 @@ memberInfoSnapshot.forEach((doc) => {
 
     // create object with data
     var member = {
-        'name': member_name,
-        'email': member_email,
-        'avg': 0
+        name: member_name,
+        email: member_email,
+        avg: 0
     };
 
     // push object into array with email as key (primary key)
     member_list.push([member_email,member]);
 });
 
-// turn member array into map
-const member_map = new Map(member_list);
+// turn member array into map   
+var member_map = new Map(member_list);
 
+console.log(member_map);
 
 // page containing main content of team dashboard
 function TeamDashboardMain({start_date, end_date}) {
-    const getLogs = async () => {
+        const getLogs = async () => {
         await getDocs(query(collection(db,"worklog")))
             .then((logInfoSnapshot) => {
                 logInfoSnapshot.forEach((doc) => {
@@ -46,15 +47,10 @@ function TeamDashboardMain({start_date, end_date}) {
 
                         // retrieve attributes into constants
                         const log_email = doc.data().user_email;
-                        const log_hours = doc.data().hours;
-                        
-                        // retrieve member from log using email
-                        const member_update = member_map[log_email];
-                        // update member object avg hours
-                        member_update['avg'] += log_hours;
 
-                        // set new value into map
-                        member_map.set(log_email,member_update);
+                        const log_hours = Number(doc.data().hours); 
+                                                                        
+                        member_map.get(log_email)['avg'] += log_hours;
                 })
             })
     }
