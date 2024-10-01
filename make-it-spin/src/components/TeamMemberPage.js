@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { collection, getDocs, addDoc, deleteDoc, doc } from "firebase/firestore"; // Import Firestore functions
-import { db } from '../firebase'; // Correct import path to firebase.js
+import { collection, getDocs, addDoc, deleteDoc, doc } from "firebase/firestore"; 
+import { db } from '../firebase'; 
 import './TeamMemberPageStyles.css';
 
 const TeamMemberPage = () => {
@@ -8,37 +8,34 @@ const TeamMemberPage = () => {
     const [teamName, setTeamName] = useState("Team Name");
     const [teamDescription, setTeamDescription] = useState("Team description goes here.");
     const [isEditing, setIsEditing] = useState(false);
-    const [showAddMemberForm, setShowAddMemberForm] = useState(false); // New state to toggle add member form
-    const [newMemberName, setNewMemberName] = useState(''); // New state for new member name
-    const [newMemberEmail, setNewMemberEmail] = useState(''); // New state for new member email
+    const [showAddMemberForm, setShowAddMemberForm] = useState(false); 
+    const [newMemberName, setNewMemberName] = useState(''); 
+    const [newMemberEmail, setNewMemberEmail] = useState(''); 
 
     useEffect(() => {
-        // Fetch members from Firestore, including document IDs
+
         const fetchMembers = async () => {
-            const membersCollection = collection(db, "team_members"); // Firestore collection name
+            const membersCollection = collection(db, "team_members");
             const membersSnapshot = await getDocs(membersCollection);
             const membersList = membersSnapshot.docs.map(doc => ({
-                id: doc.id,  // Store document ID
-                ...doc.data() // Store other member data
+                id: doc.id, 
+                ...doc.data() 
             }));
-            setMembers(membersList); // Set members with Firestore data
+            setMembers(membersList); 
         };
         fetchMembers();
-    }, []); // Empty dependency array to fetch data once on component mount
+    }, []); 
 
     const handleAddMember = async (e) => {
-        e.preventDefault(); // Prevent form from reloading the page
+        e.preventDefault();
         if (newMemberName && newMemberEmail) {
-            const initials = newMemberName.split(' ').map(word => word[0]).join(''); // Generate initials from name
+            const initials = newMemberName.split(' ').map(word => word[0]).join('');
             const newMember = { initials, name: newMemberName, email: newMemberEmail, color: '#4caf50' };
 
-            // Add new member to Firestore
             const docRef = await addDoc(collection(db, "team_members"), newMember);
 
-            // Update local state with new member and its document ID
             setMembers([...members, { ...newMember, id: docRef.id }]);
 
-            // Reset form fields and hide the form
             setNewMemberName('');
             setNewMemberEmail('');
             setShowAddMemberForm(false);
@@ -48,11 +45,9 @@ const TeamMemberPage = () => {
     };
 
     const deleteMember = async (memberId) => {
-        // Remove member from Firestore using document ID
         const memberDocRef = doc(db, "team_members", memberId);
         await deleteDoc(memberDocRef);
 
-        // Remove member from local state
         setMembers(members.filter(member => member.id !== memberId));
     };
 
