@@ -1,10 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { collection, getDocs, addDoc,deleteDoc, doc, updateDoc } from 'firebase/firestore';
+import { db } from '../firebase'; 
 
 const ProductBacklog = () => {
-  const [data, setData] = useState([
-    { id: 1, Description: "something", BugStory: "story", StoryPoints: 7, Tags: ["good"], Priority: "Medium", AssignedTeamMembers: ["jim", "bob"], Status: "in progress" },
-    { id: 2, Description: "something else", BugStory: "Bug", StoryPoints: 5, Tags: ["bad"], Priority: "High", AssignedTeamMembers: ["frank", "emile"], Status: "done" },
-  ]);
+  const [data, setData] = useState([]);
+
+  // this gets the data from the data base as the page loads
+  useEffect(() => {
+    const fetchMembers = async () => {
+        const taskCollection = collection(db, "available_tasks"); 
+        const taskSnapshot = await getDocs(taskCollection);
+        const taskList = taskSnapshot.docs.map(doc => ({id: doc.id, ...doc.data()  }));
+        console.log(taskList)
+        setData(taskList); 
+    };
+    fetchMembers();
+}, []); 
+
 
   const [formInput, setFormInput] = useState({
     Description: "",
@@ -18,6 +30,8 @@ const ProductBacklog = () => {
   const [tagOptions, setTagOptions] = useState([]);
 
   const [teamMemberOptions, setTeamMemberOptions] = useState([]);
+
+  const [viewMode, setViewMode] = useState("list");
   
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -33,13 +47,21 @@ const ProductBacklog = () => {
     setFormInput({ ...formInput, [type]: updatedValues }); // Update state
   };
 
-  const addNewItem = () => {
+  //adds a new item to the data base 
+  const addNewItem = async () => {
     const newItem = {
-      id: data.length + 1,
-      ...formInput,
-      Status: "Not Started",  // Default status for new items
+      Description: formInput.Description,
+      BugStory: formInput.BugStory,
+      StoryPoints: formInput.StoryPoints,
+      Tags: formInput.Tags,
+      Priority: formInput.Priority,
+      AssignedTeamMembers: formInput.AssignedTeamMembers,
+      Status: "Not Started", 
     };
-    setData([...data, newItem]);
+    // adds item
+    const docRef = await addDoc(collection(db, "available_tasks"), newItem);
+
+    setData([...data, { id: docRef.id, ...newItem }]);
     setFormInput({  // Reset form after submission
       Description: "",
       BugStory: "story",
@@ -49,6 +71,7 @@ const ProductBacklog = () => {
       AssignedTeamMembers: [],
     });
   };
+
 
     const isFormValid = () => {
         return Object.values(formInput).every(value => value !== "") &&
@@ -73,10 +96,71 @@ const ProductBacklog = () => {
 
     const handleStatusChange = (id, newStatus) => {
       setData(data.map(item => (
-        item.id == id ? {...item, Status: newStatus} : item
+        item.id === id ? {...item, Status: newStatus} : item
       )));
     };
 
+    const toggleViewMode = () => {
+      setViewMode(viewMode === 'list' ? 'card' : 'list');
+    };
+
+    //handels delete by taking
+    const handelDelete = async (taskId) => {
+      await deleteDoc(doc(db, "available_tasks", taskId));
+      setData(data.filter(item => item.id !== taskId));
+    };
+    // to check if data is not done
+    const [editTaskId, setEditTaskId] = useState(null);
+    const [isEditing, setIsEditing] = useState(false);
+
+  
+    const handelEdit = (task) => {
+      setFormInput({
+        Description: task.Description,
+        BugStory: task.BugStory,
+        StoryPoints: task.StoryPoints,
+        Tags: task.Tags,
+        Priority: task.Priority,
+        AssignedTeamMembers: task.AssignedTeamMembers,
+        Status: task.Status,
+      });
+
+      // sets task in to editing mode
+      setEditTaskId(task.id); 
+      setIsEditing(true); 
+    };
+
+
+    const handleEditSubmit = async () => {
+      if (!editTaskId) {
+        console.log("No task ID specified for editing.");
+        return;
+      }
+      const updatedTask = {
+        Description: formInput.Description,
+        BugStory: formInput.BugStory,
+        StoryPoints: formInput.StoryPoints,
+        Tags: formInput.Tags,
+        Priority: formInput.Priority,
+        AssignedTeamMembers: formInput.AssignedTeamMembers,
+      };
+    
+        const docRef = doc(db, "available_tasks", editTaskId);
+        await updateDoc(docRef, updatedTask);
+
+        setData(data.map(item => (item.id === editTaskId ? { id: editTaskId, ...updatedTask } : item)));
+        setFormInput({
+          Description: "",
+          BugStory: "story",
+          StoryPoints: 1,
+          Tags: [],
+          Priority: "Medium",
+          AssignedTeamMembers: [],
+        });
+        setIsEditing(false); 
+        setEditTaskId(null); 
+      
+    };
   return (
     <div style={styles.container}>
       <h2 style={styles.heading}>ProductBacklog</h2>
@@ -150,16 +234,16 @@ const ProductBacklog = () => {
               <label>{member}</label>
             </div>
           ))}
-        </div>
+        </div>   
       </div>
           
       <div style={styles.buttonContainer}>
         <button 
           style={styles.button} 
-          onClick={addNewItem}
+          onClick={isEditing ? handleEditSubmit : addNewItem}
           disabled={!isFormValid()} 
         >
-          Add New Item
+          {isEditing ? "Update Task" : "Add New Item"}
         </button>
 
         <button
@@ -175,47 +259,78 @@ const ProductBacklog = () => {
         >
           Add Team Member
         </button>
+        
+    
+        <button 
+          style={styles.button}
+          onClick={toggleViewMode}> 
+          Switch to {viewMode === 'list' ? 'Card View' : 'List View'}
+       </button>
+   
       </div>
-
-      <table style={styles.table}>
-        <thead>
-          <tr>
-            <th style={styles.th}>ID</th>
-            <th style={styles.th}>Description</th>
-            <th style={styles.th}>Bug / story</th>
-            <th style={styles.th}>Story points</th>
-            <th style={styles.th}>Tags</th>
-            <th style={styles.th}>Priority</th>
-            <th style={styles.th}>Assigned team members</th>
-            <th style={styles.th}>Status</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {data.map((item) => (
-            <tr key={item.id}>
-              <td style={styles.td}>{item.id}</td>
-              <td style={styles.td}>{item.Description}</td>
-              <td style={styles.td}>{item.BugStory}</td>
-              <td style={styles.td}>{item.StoryPoints}</td>
-              <td style={styles.td}>{item.Tags.join(", ")}</td>
-              <td style={styles.td}>{item.Priority}</td>
-              <td style={styles.td}>{item.AssignedTeamMembers.join(", ")}</td>
-              <td style={styles.td}>
-                <select
-                  value = {item.Status}
-                  onChange = {(e) => handleStatusChange(item.id, e.target.value)}
-                  style={styles.select}
-                >
-                <option value="pending">Pending</option>
-                <option value="in progress">In Progress</option>
-                <option value="done">Done</option>
-                </select>
-              </td>
+      {viewMode === 'list'? (
+        <table style={styles.table}>
+          <thead>
+            <tr>
+              <th style={styles.th}>ID</th>
+              <th style={styles.th}>Description</th>
+              <th style={styles.th}>Bug / story</th>
+              <th style={styles.th}>Story points</th>
+              <th style={styles.th}>Tags</th>
+              <th style={styles.th}>Priority</th>
+              <th style={styles.th}>Assigned team members</th>
+              <th style={styles.th}>Status</th>
+              <th style={styles.th}></th>
             </tr>
+          </thead>
+
+          <tbody>
+            {data.map((item) => (
+              <tr key={item.id}>
+                <td style={styles.td}>{item.Description}</td>
+                <td style={styles.td}>{item.BugStory}</td>
+                <td style={styles.td}>{item.StoryPoints}</td>
+                <td style={styles.td}>{item.Tags.join(", ")}</td>
+                <td style={styles.td}>{item.Priority}</td>
+                <td style={styles.td}>{item.AssignedTeamMembers.join(", ")}</td>
+                <td style={styles.td}>
+                  <select
+                    value = {item.Status}
+                    onChange = {(e) => handleStatusChange(item.id, e.target.value)}
+                    style={styles.select}
+                  >
+                  <option value="pending">Pending</option>
+                  <option value="in progress">In Progress</option>
+                  <option value="done">Done</option>
+                  </select>
+                </td>
+                <td>
+                  <button onClick={() => handelEdit(item)}>Edit</button>
+                  <button onClick={() => handelDelete(item)}>Delete</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <div style={styles.kanbanBoard}>
+            <h3></h3>
+            {data.map(item => (
+              <div key={item.id} style={styles.card}>
+                <div style={styles.cardButtons}>
+                  <button onClick={() => handelEdit(item)}>Edit</button>
+                  <button onClick={() => handelDelete(item)}>Delete</button>
+                  </div>
+                <h4>{item.Description}</h4>
+                <p>Bug/Story: {item.BugStory}</p>
+                <p>Story Points: {item.StoryPoints}</p>
+                <p>Tags: {item.Tags.join(', ')}</p>
+                <p>Team: {item.AssignedTeamMembers.join(', ')}</p>
+                <p>Priority: {item.Priority}</p>
+              </div>
           ))}
-        </tbody>
-      </table>
+        </div>
+      )}
     </div>
   );
 };
@@ -286,6 +401,40 @@ const styles = {
     border: '1px solid #ddd',
     padding: '8px',
   },
-};
 
+  kanbanBoard: {
+    display: 'flex',
+    gap: '10px',
+  },
+  
+  card: {
+    backgroundColor: '#fff',
+    padding: '10px',
+    margin: '10px 0',
+    border: '3px solid #ddd',
+    borderRadius: '4px',
+    boxShadow: '0px 0px 5px rgba(0, 0, 0, 0.1)',
+    position: 'relative',
+  },
+
+  cardActions: {
+    display: 'flex',
+    justifyContent: 'space-between',
+  },
+
+  editButton: {
+    backgroundColor: 'green',
+    color: 'white',
+    border: 'none',
+    cursor: 'pointer',
+  },
+
+  deleteButton: {
+    backgroundColor: 'red',
+    color: 'white',
+    border: 'none',
+    cursor: 'pointer',
+  },
+  
+};
 export default ProductBacklog;
