@@ -37,7 +37,7 @@ const Kanban = () => {
             await fetchSprint(id);
             const updatedTasks = sprint.sprintTasks.map((task) => {
                 if (task.id === taskId) {
-                  return { ...task, status: 'in progress' }; 
+                  return { ...task, Status: 'in progress' }; 
                 }
                 return task; 
             });
@@ -59,7 +59,7 @@ const Kanban = () => {
             await fetchSprint(id);
             const updatedTasks = sprint.sprintTasks.map((task) => {
                 if (task.id === taskId) {
-                  return { ...task, status: 'done' }; 
+                  return { ...task, Status: 'done' }; 
                 }
                 return task; 
             });
@@ -94,9 +94,9 @@ const Kanban = () => {
                 <div className="kanban-column">
                     <h3>Not started</h3>
                     {sprint.sprintTasks.map(task => (
-                        task.status === "not started" && (
+                        task.Status === "not started" && (
                             <li key={task.id}>
-                                {task.description}
+                                {task.Description} - {task.StoryPoints} points
                                 <button className="start-button" onClick={() => startTask(task.id)}>Start</button>
                             </li>
                             )
@@ -107,7 +107,7 @@ const Kanban = () => {
                     {sprint.sprintTasks.map(task => (
                         task.status === "in progress" && (
                             <li key={task.id}>
-                                {task.description}
+                                {task.Description} - {task.StoryPoints} points
                                 <button className="complete-button" onClick={() => finishTask(task.id)}>Complete</button>
                             </li>
                             )
