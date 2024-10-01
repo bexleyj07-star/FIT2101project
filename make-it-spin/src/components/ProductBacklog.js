@@ -1,10 +1,32 @@
 import React, { useState, useEffect } from 'react';
-import { collection, getDocs, addDoc, deleteDoc, doc, updateDoc } from 'firebase/firestore';
-import { db } from '../firebase';
-import './ProductBacklog.css'
+import { collection, getDocs, addDoc,deleteDoc, doc, updateDoc } from 'firebase/firestore';
+import { db } from '../firebase'; 
+import './ProductBacklog.css';
 
 const ProductBacklog = () => {
   const [tasks, setTasks] = useState([]);
+  const [viewMode, setViewMode] = useState("list");
+
+  const toggleViewMode = () => {
+    setViewMode(viewMode === 'list' ? 'card' : 'list');
+  };
+
+  // This gets the data from the database as the page loads
+  useEffect(() => {
+    const fetchMembers = async () => {
+      const taskCollection = collection(db, "available_tasks");
+      const taskSnapshot = await getDocs(taskCollection);
+      const taskList = taskSnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+      console.log(taskList);
+      setTasks(taskList);
+    };
+    fetchMembers();
+  }, []);
+
+
   const [showForm, setShowForm] = useState(false);
   const [newTask, setNewTask] = useState({
     name: "",
@@ -20,8 +42,20 @@ const ProductBacklog = () => {
     setNewTask({ ...newTask, [e.target.name]: e.target.value });
   };
 
-  const handleAddTask = () => {
-    setTasks([...tasks, newTask]);
+ 
+  const addNewItem = async () => {
+    const newItem = {
+      name: newTask.name,
+      tag: newTask.tag,
+      priority: newTask.priority,
+      storyPoints: newTask.storyPoints,
+      description: newTask.description, 
+      type: newTask.type,
+      teamMembers: newTask.teamMembers,
+    };
+    const docRef = await addDoc(collection(db, "available_tasks"), newItem);
+    setTasks([...tasks, { id: docRef.id, ...newItem }]);
+
     setNewTask({
       name: "",
       tag: "",
@@ -31,12 +65,121 @@ const ProductBacklog = () => {
       type: "story",
       teamMembers: "",
     });
+
     setShowForm(false);
   };
 
   const toggleForm = () => {
     setShowForm(!showForm);
+    if (!showForm) {
+      setNewTask({
+        name: '',
+        tag: '',
+        priority: 'medium',
+        storyPoints: 1,
+        description: '',
+        type: 'story',
+        teamMembers: '',
+      });
+      setIsEditing(false); 
+    }
   };
+
+  
+  const handelDelete = async (task) => {
+    await deleteDoc(doc(db, "available_tasks", task.id)); 
+    setTasks((prevTasks) => prevTasks.filter(item => item.id !== task.id));
+  };
+
+  // State for tracking which task is being edited
+  const [editTaskId, setEditTaskId] = useState(null);
+  const [isEditing, setIsEditing] = useState(false);
+
+
+  //edited task
+  const handelEdit = (task) => {
+    setNewTask({
+      name: task.name,
+      tag: task.tag,
+      priority: task.priority,
+      storyPoints: task.storyPoints,
+      description: task.description,
+      type: task.type,
+      teamMembers: task.teamMembers,
+    });
+
+    
+    setEditTaskId(task.id); 
+    setIsEditing(true); 
+    setShowForm(true);
+  };
+
+  // updates a task to fire base
+  const handleEditSubmit = async () => {
+    if (!editTaskId) {
+      console.log("No task ID");
+      return;
+    }
+    const updatedTask = {
+      name: newTask.name,
+      description: newTask.description,
+      type: newTask.type,
+      storyPoints: newTask.storyPoints,
+      tag: newTask.tag,
+      priority: newTask.priority,
+      teamMembers: newTask.teamMembers
+    };
+    const docRef = doc(db, "available_tasks", editTaskId);
+
+    await updateDoc(docRef, updatedTask); 
+
+    setTasks((prevTasks) =>
+      prevTasks.map((item) => 
+        item.id === editTaskId ? { id: editTaskId, ...updatedTask } : item
+      )
+    );
+      setNewTask({
+      name: "",
+      tag: "",
+      priority: "medium",
+      storyPoints: 1,
+      description: "",
+      type: "story",
+      teamMembers: "",
+    });
+
+    setShowForm(false);
+    setIsEditing(false); 
+    setEditTaskId(null); 
+    
+  };
+
+
+  const TaskCard = ({ task }) => {
+    const [isOpen, setIsOpen] = useState(false); 
+    return (
+      <div style={styles.card}
+      onClick={() =>setIsOpen(!isOpen)}
+      >
+        <div style={styles.cardButtons}>
+          <button onClick={()=>handelEdit(task)}>Edit</button>
+          <button onClick={() => handelDelete(task)}>Delete</button>
+        </div>
+        <h4>{task.name}</h4>
+        <p>Tag: {task.tag}</p>
+        <p>Story Points: {task.storyPoints}</p>
+        <p>Priority: {task.priority}</p>
+        {isOpen && (  
+            <div className="task-details">
+            <p>Description: {task.description}</p>
+            <p>Type: {task.type}</p>
+            <p>Team Members: {task.teamMembers}</p>
+          </div>
+        )}
+        </div>
+    );
+  };
+
 
   const Task = ({ task }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -55,6 +198,10 @@ const ProductBacklog = () => {
             <p>Assigned Team Members: {task.teamMembers}</p>
           </div>
         )}
+        <div style={styles.task_buttons}>
+        <button onClick={() => handelEdit(task)}>Edit</button>
+        <button onClick={() => handelDelete(task)}>Delete</button>
+      </div>
       </div>
     );
   };
@@ -64,6 +211,10 @@ const ProductBacklog = () => {
       <h1>Product Backlog</h1>
       <button onClick={toggleForm}>
         {showForm ? "Cancel" : "Add New Task"}
+      </button>
+
+      <button onClick={toggleViewMode}>
+        Switch to {viewMode === 'list' ? 'Card View' : 'List View'}
       </button>
 
       {showForm && (
@@ -121,19 +272,68 @@ const ProductBacklog = () => {
             value={newTask.teamMembers}
             onChange={handleInputChange}
           />
-          <button onClick={handleAddTask}>Add Task</button>
+          <button onClick={isEditing ? handleEditSubmit : addNewItem}>
+            {isEditing ? 'Update Task' : 'Add Task'}</button>
         </div>
       )}
 
-      <div className="task-list">
+      {viewMode === 'list' ? (
+        <div className="task-list">
+          {tasks.length > 0 ? (
+            tasks.map((task, index) => <Task key={index} task={task} />)
+          ) : (
+            <p>No tasks available. Add a new task to get started.</p>
+          )}
+        </div>
+      ):(
+        <div style={styles.kanbanBoard}>
         {tasks.length > 0 ? (
-          tasks.map((task, index) => <Task key={index} task={task} />)
+          tasks.map((task, index) => <TaskCard key={index} task={task} />)
         ) : (
           <p>No tasks available. Add a new task to get started.</p>
         )}
       </div>
+      )}
     </div>
   );
+};
+
+const styles = {
+  kanbanBoard: {
+    display: 'flex',
+    gap: '10px',
+    flexWrap: 'wrap', 
+  },
+  card: {
+    backgroundColor: '#fff',
+    padding: '10px',
+    margin: '10px',
+    border: '2px solid #ddd',
+    borderRadius: '4px',
+    boxShadow: '0px 0px 5px rgba(0, 0, 0, 0.1)',
+    width: '250px', 
+    cursor: 'pointer', 
+  },
+  cardButtons: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    marginBottom: '10px',
+  },
+
+  task_buttons: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: '10px',
+  },
+
+  task_button: {
+    backgroundColor: '#ccc',
+    color: 'black',
+    border: '1px solid #999',
+    borderRadius: '3px',
+    padding: '5px 10px',
+  },
 };
 
 export default ProductBacklog;
