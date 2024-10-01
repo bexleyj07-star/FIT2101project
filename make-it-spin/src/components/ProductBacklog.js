@@ -105,9 +105,9 @@ const ProductBacklog = () => {
     };
 
     //handels delete by taking
-    const handelDelete = async (taskId) => {
-      await deleteDoc(doc(db, "available_tasks", taskId));
-      setData(data.filter(item => item.id !== taskId));
+    const handelDelete = async (task) => {
+      await deleteDoc(doc(db, "available_tasks", task.id));
+      setData(data.filter(item => item.id !== task.id));
     };
     // to check if data is not done
     const [editTaskId, setEditTaskId] = useState(null);
