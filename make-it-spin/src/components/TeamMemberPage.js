@@ -30,7 +30,7 @@ const TeamMemberPage = () => {
         e.preventDefault();
         if (newMemberName && newMemberEmail) {
             const initials = newMemberName.split(' ').map(word => word[0]).join('');
-            const newMember = { initials, name: newMemberName, email: newMemberEmail, color: '#4caf50' };
+            const newMember = { initials, name: newMemberName, email: newMemberEmail, color: '#4caf50', password: 'password' };
 
             const docRef = await addDoc(collection(db, "team_members"), newMember);
 
