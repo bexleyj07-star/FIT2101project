@@ -105,7 +105,7 @@ const Kanban = () => {
                 <div className="kanban-column">
                     <h3>In Progress</h3>
                     {sprint.sprintTasks.map(task => (
-                        task.status === "in progress" && (
+                        task.Status === "in progress" && (
                             <li key={task.id}>
                                 {task.Description} - {task.StoryPoints} points
                                 <button className="complete-button" onClick={() => finishTask(task.id)}>Complete</button>
@@ -117,7 +117,7 @@ const Kanban = () => {
                 <div className="kanban-column">
                     <h3>Done</h3>
                         {sprint.sprintTasks.map(task => (
-                            task.status === "done" && (
+                            task.Status === "done" && (
                                 <li key={task.id}>
                                     {task.description}
                                 </li>  
