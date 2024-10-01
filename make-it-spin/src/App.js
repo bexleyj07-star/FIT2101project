@@ -11,6 +11,7 @@ import Login from './components/Login'; // Import the Login component
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); // to track if the user is logged in
+  const [isAdmin, setIsAdmin] = useState(false); // used to check if user is an admin
 
   return (
     <div className="App">
@@ -21,18 +22,18 @@ function App() {
           {!isLoggedIn && <Route path="*" element={<Navigate to="/login" />} />}
           
           {/* Login page */}
-          <Route path="/login" element={<Login setIsLoggedIn={setIsLoggedIn} />} />
+          <Route path="/login" element={<Login setIsLoggedIn={setIsLoggedIn} setIsAdmin={setIsAdmin} />} />
           
           {/* Sprint Board and Backlog, accessible only if logged in */}
           <Route path="/sprints" element={isLoggedIn ? <SprintBoard /> : <Navigate to="/login" />} />
           <Route path="/backlog" element={isLoggedIn ? <ProductBacklog /> : <Navigate to="/login" />} />
-          <Route path="/teammembers" element={isLoggedIn ? <TeamMemberPage /> : <Navigate to="/login" />} />
-          <Route path="/teamdash" element={isLoggedIn ? <TeamDashboard /> : <Navigate to="/login" />} />
+          <Route path="/teammembers" element={isLoggedIn && isAdmin ? <TeamMemberPage /> : <Navigate to="/login" />} />
+          <Route path="/teamdash" element={isLoggedIn && isAdmin ? <TeamDashboard /> : <Navigate to="/login" />} />
           <Route path="/kanban/:id" element={isLoggedIn ? <Kanban /> : <Navigate to="/login" />} />
-        
 
 
-          
+
+
           {/* Default route redirects to Sprint Board */}
           <Route path="/" element={isLoggedIn ? <Navigate to="/sprints" /> : <Navigate to="/login" />} />
         </Routes>
