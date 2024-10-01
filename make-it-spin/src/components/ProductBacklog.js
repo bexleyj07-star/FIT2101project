@@ -56,7 +56,7 @@ const ProductBacklog = () => {
       Tags: formInput.Tags,
       Priority: formInput.Priority,
       AssignedTeamMembers: formInput.AssignedTeamMembers,
-      Status: "Not Started", 
+      Status: "not started", 
     };
     // adds item
     const docRef = await addDoc(collection(db, "available_tasks"), newItem);
