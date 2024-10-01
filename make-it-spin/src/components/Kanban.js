@@ -119,7 +119,7 @@ const Kanban = () => {
                         {sprint.sprintTasks.map(task => (
                             task.Status === "done" && (
                                 <li key={task.id}>
-                                    {task.description}
+                                    {task.Description} - {task.StoryPoints} points
                                 </li>  
                                 )
                             )
