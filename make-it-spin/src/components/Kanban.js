@@ -120,11 +120,19 @@ const Kanban = () => {
             }
     
             const selectedMember = memberSnapshot.data();  // Get the data from the document
+
+            const currentDate = new Date();
+            const strDate = currentDate.toLocaleDateString();
     
             // Update the task with the selected member's name
             const updatedTasks = sprint.sprintTasks.map(task => {
                 if (task.id === taskId) {
-                    return { ...task, AssignedTeamMembers: selectedMember.name };  // Update 'AssignedTeamMembers' with the member's name
+                    const memberHisory=task.MemberHistory
+                    ? [...task.memberHistory, { name: selectedMember.name, date: strDate }]
+                    : [{ name: selectedMember.name, date: strDate }];                    
+                    return { ...task, AssignedTeamMembers: selectedMember.name
+                        , MemberHistory: memberHisory };
+                      // Update 'AssignedTeamMembers' with the member's name
                 }
                 return task;
             });
