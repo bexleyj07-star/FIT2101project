@@ -79,6 +79,20 @@ const Kanban = () => {
     const goBack = () => {
         navigate('/sprints');
     }
+    const completeSprint = async () => {
+        try {
+            const sprintDocRef = doc(db, 'sprints', id);
+            await updateDoc(sprintDocRef, {
+                sprintCompleted: true,
+            });
+
+            // refetch 
+            fetchSprint(id)
+        } catch (error) {
+            console.error("Error finishing sprint: ", error);
+        }
+        
+    }
 
     
     // ensuring that the page doesnt crash if the sprint has not been found yet
@@ -90,6 +104,9 @@ const Kanban = () => {
         <div className = "kanban">
             <h1>{sprint.sprintName}</h1>
             <button className='go-back-button' onClick={goBack}>&#8592;</button>
+            {!sprint.sprintCompleted && (
+                <button className='complete-sprint-button' onClick={completeSprint}>Complete Sprint</button>
+            )}
             <div className="kanban-columns">
                 <div className="kanban-column">
                     <h3>Not started</h3>
@@ -97,7 +114,9 @@ const Kanban = () => {
                         task.Status === "not started" && (
                             <li key={task.id}>
                                 {task.Description} - {task.StoryPoints} points
+                                {!sprint.sprintCompleted && (
                                 <button className="start-button" onClick={() => startTask(task.id)}>Start</button>
+                                )}
                             </li>
                             )
                     ))}
@@ -108,7 +127,9 @@ const Kanban = () => {
                         task.Status === "in progress" && (
                             <li key={task.id}>
                                 {task.Description} - {task.StoryPoints} points
+                                {!sprint.sprintCompleted && (
                                 <button className="complete-button" onClick={() => finishTask(task.id)}>Complete</button>
+                                )}
                             </li>
                             )
                     ))}
