@@ -126,7 +126,7 @@ const TeamMemberPage = () => {
                                 Edit
                             </button>
                             <button 
-                                className="deleteButton" 
+                                className="deleteButtonTeam" 
                                 onClick={() => deleteMember(member.id)}
                             >
                                 Delete
