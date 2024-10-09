@@ -164,17 +164,18 @@ const Kanban = () => {
                         task.Status === "not started" && (
                             <li key={task.id}>
                                 {task.Description} - {task.StoryPoints} points
-                                <select className = "team-select" onChange={(event) => assignMember(task.id, event.target.value)}>
-                                <option value="">{task.AssignedTeamMembers}</option>
-                                {teamMembers.map(member => (
-                                    member.name !== task.AssignedTeamMembers ? (
-                                        <option key={member.docId} value={member.docId}>
-                                            {member.name}
-                                        </option>
-                                    ) : null
+                                {!sprint.sprintCompleted && (
+                                    <select className = "team-select" onChange={(event) => assignMember(task.id, event.target.value)}>
+                                    <option value="">{task.AssignedTeamMembers}</option>
+                                    {teamMembers.map(member => (
+                                        member.name !== task.AssignedTeamMembers ? (
+                                            <option key={member.docId} value={member.docId}>
+                                                {member.name}
+                                            </option>
+                                        ) : null
                                 ))}
                                 </select>
-
+                                )}
                                 {!sprint.sprintCompleted && (
                                 <button className="start-button" onClick={() => startTask(task.id)}>Start</button>
                                 )}

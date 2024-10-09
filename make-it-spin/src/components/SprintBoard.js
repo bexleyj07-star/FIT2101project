@@ -38,8 +38,7 @@ const Sprint = () => {
             <div className="sprint-item">
                 <div className="sprint-details">
                     <h3 className="sprint-name">{sprint.name}</h3>
-                    <p className="sprint-date">{formatDate(sprint.startDate)}</p>
-                    <p className="sprint-date">{formatDate(sprint.endDate)}</p>
+                    <p className="sprint-date">{formatDate(sprint.startDate)} - {formatDate(sprint.endDate)}</p>
                 </div>
                 <div className="sprint-buttons">
                     {sprint.sprintActive || sprint.sprintCompleted ? (
@@ -106,7 +105,7 @@ const Sprint = () => {
     const CardView = ({ sprints, onDelete, onView, onChange }) => (
         <div className="card-view">
           {sprints.slice().reverse().map(sprint => (
-            <div key={sprint.id} className="sprint-card">
+            <div key={sprint.id}>
                 <SprintCardItem key={sprint.id} sprint={sprint} onDelete={onDelete} onView={() => onView(sprint.id)} onChange={onChange} />
             </div>
           ))}
