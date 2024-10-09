@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { collection, getDocs, addDoc, deleteDoc, doc } from "firebase/firestore"; 
+import { collection, getDocs, addDoc, deleteDoc, doc, updateDoc } from "firebase/firestore"; 
 import { db } from '../firebase'; 
 import './TeamMemberPageStyles.css';
 
@@ -11,9 +11,9 @@ const TeamMemberPage = () => {
     const [showAddMemberForm, setShowAddMemberForm] = useState(false); 
     const [newMemberName, setNewMemberName] = useState(''); 
     const [newMemberEmail, setNewMemberEmail] = useState(''); 
+    const [editingMember, setEditingMember] = useState(null); // To handle editing state
 
     useEffect(() => {
-
         const fetchMembers = async () => {
             const membersCollection = collection(db, "team_members");
             const membersSnapshot = await getDocs(membersCollection);
@@ -35,7 +35,6 @@ const TeamMemberPage = () => {
             const docRef = await addDoc(collection(db, "team_members"), newMember);
 
             setMembers([...members, { ...newMember, id: docRef.id }]);
-
             setNewMemberName('');
             setNewMemberEmail('');
             setShowAddMemberForm(false);
@@ -49,6 +48,26 @@ const TeamMemberPage = () => {
         await deleteDoc(memberDocRef);
 
         setMembers(members.filter(member => member.id !== memberId));
+    };
+
+    const startEditingMember = (member) => {
+        setEditingMember(member);
+        setNewMemberName(member.name);
+        setNewMemberEmail(member.email);
+        setShowAddMemberForm(true);
+    };
+
+    const handleUpdateMember = async (e) => {
+        e.preventDefault();
+        const updatedMember = { ...editingMember, name: newMemberName, email: newMemberEmail };
+        const memberDocRef = doc(db, "team_members", editingMember.id);
+
+        await updateDoc(memberDocRef, updatedMember);
+        setMembers(members.map(member => member.id === editingMember.id ? updatedMember : member));
+        setEditingMember(null);
+        setNewMemberName('');
+        setNewMemberEmail('');
+        setShowAddMemberForm(false);
     };
 
     const toggleEdit = () => {
@@ -90,7 +109,7 @@ const TeamMemberPage = () => {
                 )}
             </div>
             <div className="content-container">
-                <button className="sortButton" onClick={() => setMembers([...members].sort((a, b) => a.name.localeCompare(b.name)))}>
+                <button className="editButton" onClick={() => setMembers([...members].sort((a, b) => a.name.localeCompare(b.name)))}>
                     Sort by Name
                 </button>
                 <ul className="memberList">
@@ -101,7 +120,13 @@ const TeamMemberPage = () => {
                                 <span>{member.name}</span> - <span>{member.email}</span>
                             </div>
                             <button 
-                                className="deleteButton" 
+                                className="editButton" 
+                                onClick={() => startEditingMember(member)}
+                            >
+                                Edit
+                            </button>
+                            <button 
+                                className="deleteButtonTeam" 
                                 onClick={() => deleteMember(member.id)}
                             >
                                 Delete
@@ -110,9 +135,9 @@ const TeamMemberPage = () => {
                     ))}
                 </ul>
                 
-                {/* Add Member Form */}
+                {/* Add/Edit Member Form */}
                 {showAddMemberForm ? (
-                    <form className="addMemberForm" onSubmit={handleAddMember}>
+                    <form className="addMemberForm" onSubmit={editingMember ? handleUpdateMember : handleAddMember}>
                         <input 
                             type="text" 
                             placeholder="Enter name" 
@@ -127,13 +152,13 @@ const TeamMemberPage = () => {
                             onChange={(e) => setNewMemberEmail(e.target.value)}
                             className="inputField"
                         />
-                        <button type="submit" className="saveButton">Add Member</button>
+                        <button type="submit" className="saveButton">{editingMember ? 'Update Member' : 'Add Member'}</button>
                         <button type="button" className="cancelButton" onClick={() => setShowAddMemberForm(false)}>
                             Cancel
                         </button>
                     </form>
                 ) : (
-                    <button className="addButton" onClick={() => setShowAddMemberForm(true)}>
+                    <button className="editButton" onClick={() => setShowAddMemberForm(true)}>
                         Add people
                     </button>
                 )}
