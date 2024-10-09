@@ -48,7 +48,7 @@ const Sprint = () => {
                     {!sprint.sprintActive && (
                         <button className="add-tasks-button" onClick={() => setIsModalOpen(true)}>Add Tasks</button>
                     )}
-                    {!sprint.sprintActive || sprint.sprintCompleted ? (
+                    {!sprint.sprintActive ? (
                         <button className="start-sprint-button-list" onClick={() => onChange(sprint.id)}>Start Sprint</button>
                     ) : null}
                     <button className="delete-button" onClick={() => onDelete(sprint.id)}>Delete</button>
