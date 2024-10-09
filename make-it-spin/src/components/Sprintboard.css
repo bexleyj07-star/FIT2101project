@@ -16,25 +16,40 @@
     margin: 5px;
   }
   
-  .list-view {
-    display: flex;
-    flex-direction: column;
-    align-items: center; 
-    width: 100%;
-  }
-  
-  .sprint-item {
-    display: flex;
-    align-items: center; 
-    justify-content: center; 
-    border: 1px solid white;
-    padding: 10px; 
-    margin: 10px 0; 
-    width: 100%; 
-    max-width: 800px; 
-    box-sizing: border-box; 
-    background-color: #f9f9f9;
-  }
+
+
+.list-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center; 
+  width: 100%;
+}
+
+.sprint-item {
+  display: flex;
+  align-items: center; 
+  justify-content: space-between; 
+  border: 1px solid white;
+  padding: 10px; 
+  margin: 10px 0; 
+  width: 100%; 
+  max-width: 800px; 
+  box-sizing: border-box; 
+  background-color: #f9f9f9;
+}
+
+.sprint-details {
+  display: flex; 
+  flex-direction: row; 
+  align-items: left; 
+  flex-grow: 1; 
+  margin-right: 10px; 
+}
+
+.sprint-buttons {
+  display: flex; 
+  gap: 10px; 
+}
 
   .sprint-card {
     display: flex;
@@ -78,6 +93,7 @@
     border-radius: 4px;
     cursor: pointer;
     font-size: 0.8rem; 
+    margin-top: 20px;
   }
   .add-button {
     background-color: lightblue ; 
@@ -100,6 +116,7 @@
     cursor: pointer;
     font-size: 0.8rem; 
     margin-right: 20px;
+    margin-top: 20px;
   }
 
   .add-tasks-button {
@@ -111,6 +128,7 @@
     cursor: pointer;
     font-size: 0.8rem; 
     margin-right: 10px;
+    margin-top: 20px;
   }
 
   .delete-button-card {
@@ -131,6 +149,7 @@
     border-radius: 4px;
     cursor: pointer;
     font-size: 0.8rem; 
+    margin-top: 20px;
     margin-bottom: 10px;
   }
 
@@ -143,6 +162,7 @@
     cursor: pointer;
     font-size: 0.8rem; 
     margin-bottom: 10px;
+    
   }
   .switch-button{
     background-color: grey ;
@@ -153,5 +173,28 @@
     cursor: pointer;
     font-size: 0.8rem; 
   
+  }
+
+  .start-sprint-button-list{
+    background-color: plum;
+    border: none;
+    color: white;
+    padding: 5px 10px; 
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem; 
+    margin-top: 20px;
+    margin-right: 10px;
+
+  }
+  .start-sprint-button-card{
+    background-color: plum;
+    border: none;
+    color: white;
+    padding: 5px 10px; 
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem; 
+    margin-bottom: 10px;
   }
   
