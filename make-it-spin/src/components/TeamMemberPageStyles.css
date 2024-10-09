@@ -80,7 +80,7 @@
 
 .memberItem {
     display: flex;
-    align-items: center;  
+    align-items: center;  /* Align items vertically centered */
     justify-content: space-between;  
     margin-bottom: 10px;
     padding: 10px;       
@@ -107,20 +107,30 @@
     flex-direction: row;  
     align-items: center;  
     gap: 10px;            
+    flex-grow: 1; /* Ensure the details take up available space */
 }
 
-.deleteButton {
-    margin-left: auto;
+.deleteButton, .editButton {
     background-color: #e57373;
     color: white;
     border: none;
     padding: 5px 10px;
     border-radius: 4px;
     cursor: pointer;
+    align-self: center;  /* Ensure buttons are centered vertically */
+    margin-left: 10px;
+}
+
+.editButton {
+    background-color: #2196f3;
 }
 
 .deleteButton:hover {
     background-color: #ef5350;
+}
+
+.editButton:hover {
+    background-color: #1976d2;
 }
 
 .addMemberForm {
@@ -160,4 +170,3 @@
 .cancelButton:hover {
     background-color: #ef5350;
 }
-
