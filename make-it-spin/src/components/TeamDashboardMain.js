@@ -33,6 +33,59 @@ memberInfoSnapshot.forEach((doc) => {
 // turn member array into map   
 var member_map = new Map(member_list);
 
+async function LoadData({start_date, end_date}) {
+    const query_members = db.collection('team_members').get();
+    const query_worklog = db.collection('worklog').get();
+
+    const [snapshot_members, snapshot_worklog] = await Promise.all([query_members,query_worklog]);
+
+    const end_date_format = new Date(end_date);
+    const start_date_format = new Date(start_date);
+
+    const end_time = end_date_format.getTime();
+    const start_time = start_date_format.getTime();
+
+    days = Math.round((end_time - start_time)/(1000 * 60 * 60 * 24)) + 1;
+
+    snapshot_members.forEach((doc) => {
+        const member_name = doc.data().name;
+        const member_email = doc.data().email;
+
+        // create object with data
+        var member = {
+            name: member_name,
+            email: member_email,
+            total: 0
+        };
+
+    // push object into array with email as key (primary key)
+        member_list.push([member_email,member]);
+        });
+
+snapshot_worklog.forEach((doc) => {
+        // retrieve date into constant
+        const log_date = Date.parse(doc.data().date);
+
+        // if the log date is outside of what we want, return
+        if (start_date_format > log_date || end_date_format < log_date){
+            return;
+        };
+
+        // retrieve attributes into constants
+        const log_email = doc.data().user_email;
+
+        if (!(log_email in member_list)){
+            return;
+        }
+
+        // convert hours to num
+        const log_hours = Number(doc.data().hours); 
+                                                
+        // add hours to total hours worked
+        member_map.get(log_email)['total'] += log_hours;
+    });
+}
+
 // page containing main content of team dashboard
 function TeamDashboardMain({start_date, end_date}) {
     const end_date_format = new Date(end_date);
@@ -41,7 +94,7 @@ function TeamDashboardMain({start_date, end_date}) {
     const end_time = end_date_format.getTime();
     const start_time = start_date_format.getTime();
 
-    days = Math.round((end_time - start_time)/(1000 * 60 * 60 * 24));
+    days = Math.round((end_time - start_time)/(1000 * 60 * 60 * 24)) + 1;
 
     // get worklog collection's documents
     const getLogs = async () => {
@@ -69,8 +122,8 @@ function TeamDashboardMain({start_date, end_date}) {
         })
     }
 
-    // run getLogs on every render
-    useEffect(()=>{
+    // run getLogs 
+    useMemo(()=>{
         getLogs();
     });
 
