@@ -44,6 +44,7 @@ const ProductBacklog = () => {
 
  
   const addNewItem = async () => {
+    const strDate = new Date().toISOString();
     const newItem = {
       name: newTask.name,
       tag: newTask.tag,
@@ -52,6 +53,7 @@ const ProductBacklog = () => {
       description: newTask.description, 
       type: newTask.type,
       teamMembers: newTask.teamMembers,
+      MemberHistory: [{ name: newTask.teamMembers, date: strDate }],
     };
     const docRef = await addDoc(collection(db, "available_tasks"), newItem);
     setTasks([...tasks, { id: docRef.id, ...newItem }]);
@@ -120,6 +122,9 @@ const ProductBacklog = () => {
       console.log("No task ID");
       return;
     }
+    const strDate = new Date().toISOString(); 
+    const editedTask = tasks.find(task => task.id === editTaskId);
+    
     const updatedTask = {
       name: newTask.name,
       description: newTask.description,
@@ -127,7 +132,10 @@ const ProductBacklog = () => {
       storyPoints: newTask.storyPoints,
       tag: newTask.tag,
       priority: newTask.priority,
-      teamMembers: newTask.teamMembers
+      teamMembers: newTask.teamMembers,
+      MemberHistory: editedTask.MemberHistory 
+      ? [...editedTask.MemberHistory, { name: newTask.teamMembers, date: strDate }]
+      : [{ name: newTask.teamMembers, date: strDate }],
     };
     const docRef = doc(db, "available_tasks", editTaskId);
 
