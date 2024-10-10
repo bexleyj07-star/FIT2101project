@@ -7,6 +7,7 @@ const ProductBacklog = () => {
   const [tasks, setTasks] = useState([]);
   const [viewMode, setViewMode] = useState("list");
   const [teamMembers, setTeamMembers] = useState([]);
+  const [errors, setErrors] = useState([]);
 
   const toggleViewMode = () => {
     setViewMode(viewMode === 'list' ? 'card' : 'list');
@@ -43,20 +44,37 @@ const ProductBacklog = () => {
   const [newTask, setNewTask] = useState({
     Name: "",
     Tags: "",
-    Priority: "medium",
+    Priority: "",
     StoryPoints: 1,
     Description: "",
-    BugStory: "story",
+    BugStory: "",
     AssignedTeamMembers: "",
     Status: "not started",
   });
 
   const handleInputChange = (e) => {
     setNewTask({ ...newTask, [e.target.name]: e.target.value });
+    setErrors({...errors, [e.target.name]: ''});
   };
 
- 
+  const validation = () => {
+    const newErrors = {};
+    if (!newTask.Name) newErrors.Name = 'Task name is required';
+    if (!newTask.Tags) newErrors.Tags = 'Tag selection is required';
+    if (!newTask.Priority) newErrors.Priority = 'Priority selection is required';
+    if (!newTask.Description) newErrors.Description = 'Task Description is Required';
+    if (!newTask.BugStory) newErrors.BugStory = 'Select if Task is a Bug or Story *Required';
+    if (!newTask.AssignedTeamMembers) newErrors.AssignedTeamMembers = 'Team Member Selection required';
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0;
+  };
+
   const addNewItem = async () => {
+    if (!validation()) {
+      return;
+    }
+    
     const newItem = {
       Name: newTask.Name,
       Tags: newTask.Tags,
@@ -73,10 +91,10 @@ const ProductBacklog = () => {
     setNewTask({
       Name: "",
       Tags: "",
-      Priority: "medium",
+      Priority: "",
       StoryPoints: 1,
       Description: "",
-      BugStory: "story",
+      BugStory: "",
       AssignedTeamMembers: "",
       Status: "not started",
     });
@@ -90,10 +108,10 @@ const ProductBacklog = () => {
       setNewTask({
         Name: '',
         Tags: '',
-        Priority: 'Select a priority level',
+        Priority: '',
         StoryPoints: 1,
         Description: '',
-        BugStory: 'Is this task a story or a bug?',
+        BugStory: '',
         AssignedTeamMembers: '',
         Status: 'not started',
       });
@@ -135,9 +153,13 @@ const ProductBacklog = () => {
   // updates a task to fire base
   const handleEditSubmit = async () => {
     if (!editTaskId) {
-      console.log("No task ID");
       return;
     }
+
+    if (!validation()) {
+      return;
+    }
+
     const updatedTask = {
       Name: newTask.Name,
       Description: newTask.Description,
@@ -163,7 +185,7 @@ const ProductBacklog = () => {
       Priority: "",
       StoryPoints: 1,
       Description: "",
-      BugStory: "story",
+      BugStory: "",
       AssignedTeamMembers: "",
       Status: "not started",
     });
@@ -245,6 +267,8 @@ const ProductBacklog = () => {
             value={newTask.Name}
             onChange={handleInputChange}
           />
+          {errors.Name && <span className='error'>{errors.Name}</span>}
+
           <select name="Tags" value={newTask.Tags} onChange={handleInputChange}>
             <option value="">Select Tag</option>
             <option value="Frontend">Frontend</option>
@@ -256,16 +280,20 @@ const ProductBacklog = () => {
             <option value="UI">UI</option>
             <option value="UX">UX</option>
           </select>
+          {errors.Tags && <span className='error'>{errors.Tags}</span>}
+
           <select
             name="Priority"
             value={newTask.Priority}
             onChange={handleInputChange}
           >
-            <option value=''>Select a Priority level</option>
+            <option value="">Select a Priority level</option>
             <option value="high">High</option>
             <option value="medium">Medium</option>
             <option value="low">Low</option>
           </select>
+          {errors.Priority && <span className='error'>{errors.Priority}</span>}
+
           <input
             name="StoryPoints"
             placeholder="Story Points"
@@ -273,6 +301,7 @@ const ProductBacklog = () => {
             min={1}
             max={10}
             onChange={handleInputChange}
+
           />
           <textarea
             name="Description"
@@ -280,26 +309,31 @@ const ProductBacklog = () => {
             value={newTask.Description}
             onChange={handleInputChange}
           />
+          {errors.Description && <span className='error'>{errors.Description}</span>}
+
           <select 
             name="BugStory" 
             value={newTask.BugStory} 
             onChange={handleInputChange}>
-              <option value=''>Is this task a Story or Bug?</option>
+              <option value="">Is this task a Story or Bug?</option>
               <option value="story">Story</option>
               <option value="bug">Bug</option>
           </select>
+          {errors.BugStory && <span className='error'>{errors.BugStory}</span>}
+
           <select
             name='AssignedTeamMembers'
             value={newTask.AssignedTeamMembers}
             onChange={handleInputChange}
           >
-            <option value=''>Assign Team Member</option>
+            <option value="">Assign Team Member</option>
             {teamMembers.map((member) => (
               <option key={member.id} value={member.name}>
                 {member.name}
               </option>
             ))};
           </select>
+          {errors.AssignedTeamMembers && <span className='error'>{errors.AssignedTeamMembers}</span>}
           
           <button onClick={isEditing ? handleEditSubmit : addNewItem}>
             {isEditing ? 'Update Task' : 'Add Task'}</button>
