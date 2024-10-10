@@ -1,8 +1,33 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import "./TeamDashboardMain.css";
 
 import { collection, getDocs, query } from "firebase/firestore";
 import { db } from "../firebase.js";
+
+class Member {
+    constructor(name, email) {
+        this.name = name;
+        this.email = email;
+        this.total = 0;
+    }
+
+    getEmail() {
+        return this.email;
+    }
+
+    addTotal(num) {
+        this.total += num;
+    }
+
+    getTotal() {
+        return this.total;
+    }
+
+    getName() {
+        return this.name;
+    }
+}
+
 // initial array of members
 var member_list = [];
 
@@ -62,28 +87,28 @@ async function LoadData({start_date, end_date}) {
         member_list.push([member_email,member]);
         });
 
-snapshot_worklog.forEach((doc) => {
-        // retrieve date into constant
-        const log_date = Date.parse(doc.data().date);
+    snapshot_worklog.forEach((doc) => {
+            // retrieve date into constant
+            const log_date = Date.parse(doc.data().date);
 
-        // if the log date is outside of what we want, return
-        if (start_date_format > log_date || end_date_format < log_date){
-            return;
-        };
+            // if the log date is outside of what we want, return
+            if (start_date_format > log_date || end_date_format < log_date){
+                return;
+            };
 
-        // retrieve attributes into constants
-        const log_email = doc.data().user_email;
+            // retrieve attributes into constants
+            const log_email = doc.data().user_email;
 
-        if (!(log_email in member_list)){
-            return;
-        }
+            if (!(log_email in member_list)){
+                return;
+            }
 
-        // convert hours to num
-        const log_hours = Number(doc.data().hours); 
-                                                
-        // add hours to total hours worked
-        member_map.get(log_email)['total'] += log_hours;
-    });
+            // convert hours to num
+            const log_hours = Number(doc.data().hours); 
+                                                    
+            // add hours to total hours worked
+            member_map.get(log_email)['total'] += log_hours;
+        });
 }
 
 // page containing main content of team dashboard
@@ -151,7 +176,7 @@ function TeamMembers(){
 
 // section displaying list members
 function ListMembers(){
-    return <table>
+    return( <table>
     <thead>
         <tr>
             <th>Name</th>
@@ -169,6 +194,7 @@ function ListMembers(){
         ))}
     </tbody>
 </table>
+    )
 }
 
 export default TeamDashboardMain;
