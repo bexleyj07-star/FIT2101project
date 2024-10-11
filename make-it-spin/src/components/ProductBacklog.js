@@ -45,7 +45,7 @@ const ProductBacklog = () => {
     Name: "",
     Tags: "",
     Priority: "",
-    StoryPoints: 1,
+    StoryPoints: "",
     Description: "",
     BugStory: "",
     AssignedTeamMembers: "",
@@ -65,6 +65,12 @@ const ProductBacklog = () => {
     if (!newTask.Description) newErrors.Description = 'Task Description is Required';
     if (!newTask.BugStory) newErrors.BugStory = 'Select if Task is a Bug or Story *Required';
     if (!newTask.AssignedTeamMembers) newErrors.AssignedTeamMembers = 'Team Member Selection required';
+
+    if (!newTask.StoryPoints) {
+      newErrors.StoryPoints = "Please pick a Story Point value";
+  } else if (newTask.StoryPoints < 1 || newTask.StoryPoints > 10) {
+      newErrors.StoryPoints = "Story Points must be between 1 and 10 (inclusive)";
+  }
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0;
@@ -92,7 +98,7 @@ const ProductBacklog = () => {
       Name: "",
       Tags: "",
       Priority: "",
-      StoryPoints: 1,
+      StoryPoints: "",
       Description: "",
       BugStory: "",
       AssignedTeamMembers: "",
@@ -109,7 +115,7 @@ const ProductBacklog = () => {
         Name: '',
         Tags: '',
         Priority: '',
-        StoryPoints: 1,
+        StoryPoints: '',
         Description: '',
         BugStory: '',
         AssignedTeamMembers: '',
@@ -183,7 +189,7 @@ const ProductBacklog = () => {
       Name: "",
       Tags: "",
       Priority: "",
-      StoryPoints: 1,
+      StoryPoints: "",
       Description: "",
       BugStory: "",
       AssignedTeamMembers: "",
@@ -296,13 +302,14 @@ const ProductBacklog = () => {
 
           <input
             name="StoryPoints"
-            placeholder="Story Points"
+            placeholder="Pick a Story Point value (1-10)"
             value={newTask.StoryPoints}
             min={1}
             max={10}
             onChange={handleInputChange}
-
           />
+          {errors.StoryPoints && <span className='error'>{errors.StoryPoints}</span>}
+
           <textarea
             name="Description"
             placeholder="Description"
