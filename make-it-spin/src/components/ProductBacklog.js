@@ -50,6 +50,7 @@ const ProductBacklog = () => {
     BugStory: "",
     AssignedTeamMembers: "",
     Status: "not started",
+    DateCompleted: null,
   });
 
   const handleInputChange = (e) => {
@@ -90,6 +91,7 @@ const ProductBacklog = () => {
       BugStory: newTask.BugStory,
       AssignedTeamMembers: newTask.AssignedTeamMembers,
       Status: newTask.Status,
+      DateCompleted: newTask.DateCompleted,
     };
     const docRef = await addDoc(collection(db, "available_tasks"), newItem);
     setTasks([...tasks, { id: docRef.id, ...newItem }]);
@@ -103,6 +105,7 @@ const ProductBacklog = () => {
       BugStory: "",
       AssignedTeamMembers: "",
       Status: "not started",
+      DateCompleted: null
     });
 
     setShowForm(false);
@@ -120,6 +123,7 @@ const ProductBacklog = () => {
         BugStory: '',
         AssignedTeamMembers: '',
         Status: 'not started',
+        DateCompleted: null,
       });
       setErrors({});
       setIsEditing(false); 
@@ -148,7 +152,8 @@ const ProductBacklog = () => {
       Description: task.Description,
       BugStory: task.BugStory,
       AssignedTeamMembers: task.AssignedTeamMembers,
-      Status: newTask.Status,
+      Status: task.Status,
+      DateCompleted: task.DateCompleted,
     });
 
     
@@ -176,6 +181,7 @@ const ProductBacklog = () => {
       Priority: newTask.Priority,
       AssignedTeamMembers: newTask.AssignedTeamMembers,
       Status: newTask.Status,
+      DateCompleted: newTask.DateCompleted,
     };
     const docRef = doc(db, "available_tasks", editTaskId);
 
@@ -195,6 +201,7 @@ const ProductBacklog = () => {
       BugStory: "",
       AssignedTeamMembers: "",
       Status: "not started",
+      DateCompleted: null,
     });
 
     setShowForm(false);
