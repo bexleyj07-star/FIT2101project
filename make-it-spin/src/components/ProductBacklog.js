@@ -51,6 +51,7 @@ const ProductBacklog = () => {
     AssignedTeamMembers: "",
     Status: "not started",
     DateCompleted: null,
+    CreationDate: '',
   });
 
   const handleInputChange = (e) => {
@@ -81,6 +82,8 @@ const ProductBacklog = () => {
     if (!validation()) {
       return;
     }
+
+    const currentDate = new Date().toISOString();
     
     const newItem = {
       Name: newTask.Name,
@@ -92,6 +95,7 @@ const ProductBacklog = () => {
       AssignedTeamMembers: newTask.AssignedTeamMembers,
       Status: newTask.Status,
       DateCompleted: newTask.DateCompleted,
+      CreationDate: currentDate,
     };
     const docRef = await addDoc(collection(db, "available_tasks"), newItem);
     setTasks([...tasks, { id: docRef.id, ...newItem }]);
@@ -105,7 +109,8 @@ const ProductBacklog = () => {
       BugStory: "",
       AssignedTeamMembers: "",
       Status: "not started",
-      DateCompleted: null
+      DateCompleted: null,
+      CreationDate: '',
     });
 
     setShowForm(false);
@@ -182,6 +187,7 @@ const ProductBacklog = () => {
       AssignedTeamMembers: newTask.AssignedTeamMembers,
       Status: newTask.Status,
       DateCompleted: newTask.DateCompleted,
+      CreationDate: tasks.find(task => task.id === editTaskId).CreationDate,
     };
     const docRef = doc(db, "available_tasks", editTaskId);
 
@@ -202,6 +208,7 @@ const ProductBacklog = () => {
       AssignedTeamMembers: "",
       Status: "not started",
       DateCompleted: null,
+      CreationDate: '', 
     });
 
     setShowForm(false);
