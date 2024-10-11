@@ -3,7 +3,7 @@ import React from 'react';
 import './Header.css';
 import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
 
-const Header = () => {
+const Header = ({ isAdmin }) => {
   return (
     <header className="header">
       <div className="logo">
@@ -13,8 +13,9 @@ const Header = () => {
         <ul>
           <li><Link to="/backlog">Product Backlog</Link></li>
           <li><Link to="/sprints">Sprints</Link></li>
-          <li><Link to="/teamdash">Team Dashboard</Link></li>
-          <li><Link to="/teammembers">Team Member Page</Link></li>
+          {isAdmin && (<>
+              <li><Link to="/teamdash">Team Dashboard</Link></li>
+              <li><Link to="/teammembers">Team Member Page</Link></li></>)}
         </ul>
       </nav>
     </header>

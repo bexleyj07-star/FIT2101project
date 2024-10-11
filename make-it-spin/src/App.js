@@ -15,7 +15,7 @@ function App() {
 
   return (
     <div className="App">
-      <Header />
+      {isLoggedIn && <Header isAdmin={isAdmin} />} 
       <main>
         <Routes>
           {/* If not logged in, always redirect to login page */}
