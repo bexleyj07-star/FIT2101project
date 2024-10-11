@@ -121,6 +121,7 @@ const ProductBacklog = () => {
         AssignedTeamMembers: '',
         Status: 'not started',
       });
+      setErrors({});
       setIsEditing(false); 
     }
   };
