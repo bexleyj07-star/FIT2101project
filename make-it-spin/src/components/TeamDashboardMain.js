@@ -1,69 +1,55 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useState } from "react";
 import "./TeamDashboardMain.css";
 
 import { collection, getDocs, query } from "firebase/firestore";
 import { db } from "../firebase.js";
 
+// class representing a member object containing relevant information
 class Member {
+    // constructor
     constructor(name, email) {
         this.name = name;
         this.email = email;
         this.total = 0;
     }
 
+    // getter method for email
     getEmail() {
         return this.email;
     }
 
+    // add to total
     addTotal(num) {
         this.total += num;
     }
 
+    // getter method for total hours worked
     getTotal() {
         return this.total;
     }
 
+    // getter method for name
     getName() {
         return this.name;
     }
 }
-
-// initial array of members
-var member_list = [];
-
 // date range
 var days;
 
-// snapshot all members
-const memberInfo = query(collection(db,"team_members"));
-const memberInfoSnapshot = await getDocs(memberInfo);
-
-// run through all snapshotted documents
-memberInfoSnapshot.forEach((doc) => {
-    // retrieve attributes into constant
-    const member_name = doc.data().name;
-    const member_email = doc.data().email;
-
-    // create object with data
-    var member = {
-        name: member_name,
-        email: member_email,
-        total: 0
-    };
-
-    // push object into array with email as key (primary key)
-    member_list.push([member_email,member]);
-});
-
-// turn member array into map   
-var member_map = new Map(member_list);
+// member map
+var member_map = new Map();
 
 async function LoadData({start_date, end_date}) {
-    const query_members = db.collection('team_members').get();
-    const query_worklog = db.collection('worklog').get();
+    // snapshot all members
+    const query_members = getDocs(query(collection(db, 'team_members')));
 
+    // snapshot all worklogs
+    const query_worklog = getDocs(query(collection(db, 'worklog')));
+
+    // promise for snapshot to return
     const [snapshot_members, snapshot_worklog] = await Promise.all([query_members,query_worklog]);
 
+    // get days between time period to average out 
     const end_date_format = new Date(end_date);
     const start_date_format = new Date(start_date);
 
@@ -71,20 +57,18 @@ async function LoadData({start_date, end_date}) {
     const start_time = start_date_format.getTime();
 
     days = Math.round((end_time - start_time)/(1000 * 60 * 60 * 24)) + 1;
+    console.log(days);
 
+    // run through members
     snapshot_members.forEach((doc) => {
         const member_name = doc.data().name;
         const member_email = doc.data().email;
 
         // create object with data
-        var member = {
-            name: member_name,
-            email: member_email,
-            total: 0
-        };
+        const new_member = new Member(member_name,member_email)
 
-    // push object into array with email as key (primary key)
-        member_list.push([member_email,member]);
+        // push object into map with email as key (primary key)
+        member_map.set(member_email,new_member);
         });
 
     snapshot_worklog.forEach((doc) => {
@@ -98,59 +82,38 @@ async function LoadData({start_date, end_date}) {
 
             // retrieve attributes into constants
             const log_email = doc.data().user_email;
+            console.log(log_email);
+            console.log(member_map.has(log_email));
+            console.log(member_map);
 
-            if (!(log_email in member_list)){
-                return;
+            if (!(member_map.has(log_email))){
+                return; 
             }
 
             // convert hours to num
             const log_hours = Number(doc.data().hours); 
-                                                    
+            console.log('hello ' + log_hours);
+            
             // add hours to total hours worked
-            member_map.get(log_email)['total'] += log_hours;
+            const member1 = member_map.get(log_email);
+            member1.addTotal(log_hours);
+            console.log(member1);
+
+            console.log(member_map);
         });
 }
 
 // page containing main content of team dashboard
 function TeamDashboardMain({start_date, end_date}) {
-    const end_date_format = new Date(end_date);
-    const start_date_format = new Date(start_date);
+    const [loading, setLoading] = useState(true);
 
-    const end_time = end_date_format.getTime();
-    const start_time = start_date_format.getTime();
+    useEffect(() => {
+        LoadData({start_date,end_date}).then(() => setLoading(false));
+    }, [start_date,end_date]);
 
-    days = Math.round((end_time - start_time)/(1000 * 60 * 60 * 24)) + 1;
-
-    // get worklog collection's documents
-    const getLogs = async () => {
-    await getDocs(query(collection(db,"worklog")))
-        .then((logInfoSnapshot) => {
-            // for each document in snapshot
-            logInfoSnapshot.forEach((doc) => {
-                    // retrieve date into constant
-                    const log_date = Date.parse(doc.data().date);
-
-                    // if the log date is outside of what we want, return
-                    if (start_date_format > log_date || end_date_format < log_date){
-                        return;
-                    };
-
-                    // retrieve attributes into constants
-                    const log_email = doc.data().user_email;
-
-                    // convert hours to num
-                    const log_hours = Number(doc.data().hours); 
-                                                            
-                    // add hours to total hours worked
-                    member_map.get(log_email)['total'] += log_hours;
-            })
-        })
+    if (loading) {
+        return <div>Loading</div>
     }
-
-    // run getLogs 
-    useMemo(()=>{
-        getLogs();
-    });
 
     return(
         <div>
@@ -165,35 +128,36 @@ function TeamDashboardMain({start_date, end_date}) {
 // section displaying team members
 function TeamMembers(){
     return(
-        <view>
+        <div>
             <h1>
             Member List    
             </h1>
             <ListMembers/>
-        </view>
+        </div>
     )
 }
 
 // section displaying list members
 function ListMembers(){
-    return( <table>
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Average Time</th>
-        </tr>
-    </thead>
-    <tbody>
-        {Array.from(member_map).map(([key, value]) => (
-            <tr key={key}>
-                <td>{value.name}</td>
-                <td>{value.email}</td>
-                <td>{value.total / days}</td>
-            </tr>
-        ))}
-    </tbody>
-</table>
+    return( 
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Average Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {Array.from(member_map).map(([key, value]) => (
+                    <tr key={key}>
+                        <td>{value.getName()}</td>
+                        <td>{value.getEmail()}</td>
+                        <td>{value.getTotal() / days}</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
     )
 }
 
