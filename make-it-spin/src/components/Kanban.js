@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import './Kanban.css';
 import { useParams } from 'react-router-dom';
 import BurndownChart from './Burndown';
+import TaskInfo from './TaskInfo.js';
 
 
 const Kanban = () => {
@@ -13,6 +14,8 @@ const Kanban = () => {
     const [teamMembers,setTeamMembers] = useState([]);
     const navigate = useNavigate();
     const [showChart, setShowChart] = useState(false);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [currentTask, setCurrentTask] = useState(null);
 
 
     // Function to fetch the sprint for which the kanban board should relate to
@@ -122,6 +125,8 @@ const Kanban = () => {
         setShowChart(!showChart);
     }
 
+
+
     const assignMember = async (taskId, memberDocId) => {
         try {
             await fetchSprint(id);  
@@ -161,6 +166,11 @@ const Kanban = () => {
 
     }
 
+    const handleTaskClick = (task) => {
+        setCurrentTask(task); // Set the clicked task
+        setIsModalOpen(true); // Open the modal
+    };
+
     
     // ensuring that the page doesnt crash if the sprint has not been found yet
     if (!sprint) {
@@ -187,8 +197,12 @@ const Kanban = () => {
                     <h3>Not started</h3>
                     {sprint.sprintTasks.map(task => (
                         task.Status === "not started" && (
-                            <li key={task.id}>
-                                {task.Description} - {task.StoryPoints} points
+                            <li>
+                                <span className="task-list-item"
+                                onClick={() => handleTaskClick(task)}
+                                >
+                                {task.Name} - {task.StoryPoints} points
+                                </span> 
                                 {!sprint.sprintCompleted && (
                                     <select className = "team-select" onChange={(event) => assignMember(task.id, event.target.value)}>
                                     <option value="">{task.AssignedTeamMembers}</option>
@@ -213,21 +227,28 @@ const Kanban = () => {
                     {sprint.sprintTasks.map(task => (
                         task.Status === "in progress" && (
                             <li key={task.id}>
-                                {task.Description} - {task.StoryPoints} points
+                                <span className="task-list-item"
+                                onClick={() => handleTaskClick(task)}
+                                >
+                                {task.Name} - {task.StoryPoints} points
+                                </span>
                                 {!sprint.sprintCompleted && (
                                 <button className="complete-button" onClick={() => finishTask(task.id)}>Complete</button>
                                 )}
                             </li>
                             )
                     ))}
-                    
                 </div>
                 <div className="kanban-column">
                     <h3>Done</h3>
                         {sprint.sprintTasks.map(task => (
                             task.Status === "done" && (
                                 <li key={task.id}>
-                                    {task.Description} - {task.StoryPoints} points
+                                    <span className="task-list-item"
+                                    onClick={() => handleTaskClick(task)}
+                                    >
+                                    {task.Name} - {task.StoryPoints} points
+                                    </span>
                                 </li>  
                                 )
                             )
@@ -235,6 +256,12 @@ const Kanban = () => {
                     
                 </div>
             </div>
+            {isModalOpen && (
+                    <TaskInfo
+                        task={currentTask}
+                        onClose={() => setIsModalOpen(false)} 
+                    />
+                )}
         </div>
     )
 }
