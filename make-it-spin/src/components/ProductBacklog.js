@@ -253,10 +253,10 @@ const ProductBacklog = () => {
   const TaskCard = ({ task }) => {
     const [isOpen, setIsOpen] = useState(false); 
     return (
-      <div style={styles.card}
+      <div className="card"
       onClick={() =>setIsOpen(!isOpen)}
       >
-        <div style={styles.cardButtons}>
+        <div className="card-buttons">
           <button onClick={()=>handelEdit(task)}>Edit</button>
           <button onClick={() => handelDelete(task)}>Delete</button>
         </div>
@@ -292,7 +292,7 @@ const ProductBacklog = () => {
             <p>Assigned Team Members: {task.AssignedTeamMembers}</p>
           </div>
         )}
-        <div style={styles.task_buttons}>
+        <div className="task-buttons">
         <button onClick={() => handelEdit(task)}>Edit</button>
         <button onClick={() => handelDelete(task)}>Delete</button>
       </div>
@@ -435,7 +435,7 @@ const ProductBacklog = () => {
           )}
         </div>
       ):(
-        <div style={styles.kanbanBoard}>
+        <div className="khanban-board">
           {tasks.length > 0 ? (
             sortTasks(
               tasks.filter(task => {
@@ -459,42 +459,5 @@ const ProductBacklog = () => {
   );
 };
 
-const styles = {
-  kanbanBoard: {
-    display: 'flex',
-    gap: '10px',
-    flexWrap: 'wrap', 
-  },
-  card: {
-    backgroundColor: '#fff',
-    padding: '10px',
-    margin: '10px',
-    border: '2px solid #ddd',
-    borderRadius: '4px',
-    boxShadow: '0px 0px 5px rgba(0, 0, 0, 0.1)',
-    width: '250px', 
-    cursor: 'pointer', 
-  },
-  cardButtons: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    marginBottom: '10px',
-  },
-
-  task_buttons: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: '10px',
-  },
-
-  task_button: {
-    backgroundColor: '#ccc',
-    color: 'black',
-    border: '1px solid #999',
-    borderRadius: '3px',
-    padding: '5px 10px',
-  },
-};
 
 export default ProductBacklog;
