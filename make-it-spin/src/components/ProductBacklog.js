@@ -9,6 +9,8 @@ const ProductBacklog = () => {
   const [teamMembers, setTeamMembers] = useState([]);
   const [errors, setErrors] = useState([]);
   const [filterTag, setFilterTags] = useState('');
+  const [sortOption, setSortOption] = useState('');
+  const [isSortReversed, setIsSortReversed] = useState(false);
 
   const toggleViewMode = () => {
     setViewMode(viewMode === 'list' ? 'card' : 'list');
@@ -218,6 +220,31 @@ const ProductBacklog = () => {
     
   };
 
+  const handleSortChange = (sortKey) => {
+    if (sortOption === sortKey) {
+      setIsSortReversed(!isSortReversed);
+    } else {
+      setSortOption(sortKey);
+      setIsSortReversed(false); 
+    }
+  };
+
+  const sortTasks = (tasks) => {
+    if (!sortOption) return tasks; 
+
+    const sortedTasks = [...tasks].sort((a,b) => {
+      if (sortOption === 'Priority') {
+        const priorityOrder = { high: 1, medium: 2, low: 3 };
+        return priorityOrder[a.Priority] - priorityOrder[b.Priority];
+      } else if (sortOption === 'CreationDate') {
+        return new Date(a.CreationDate) - new Date(b.CreationDate);
+      }
+      return 0;
+    });
+    return isSortReversed ? sortedTasks.reverse() : sortedTasks;
+  };
+
+
   const filteredTasks = tasks.filter(task => {
     return (filterTag === '' || task.Tags === filterTag);
   });
@@ -294,6 +321,15 @@ const ProductBacklog = () => {
         <option value="UI">UI</option>
         <option value="UX">UX</option>
       </select>
+
+      <div>
+        <button onClick={() => handleSortChange('Priority')}>
+          Sort by Priority {sortOption === 'Priority' ? (isSortReversed ? '▲' : '▼') : ''}
+        </button>
+        <button onClick={() => handleSortChange('CreationDate')}>
+          Sort by the Creation Date {sortOption === 'CreationDate' ? (isSortReversed ? '▲' : '▼') : ''}
+        </button>
+      </div>
 
       {showForm && (
         <div className="task-form">
@@ -380,11 +416,11 @@ const ProductBacklog = () => {
       {viewMode === 'list' ? (
         <div className="task-list">
           {tasks.length > 0 ? (
-            tasks
-              .filter (task => {
+            sortTasks(
+              tasks.filter(task => {
                 return (filterTag === '' || task.Tags === filterTag);
               })
-              .map((task, index) => <Task key={index} task={task} />)
+            ).map((task, index) => <Task key={index} task={task} />)
           ) : (
             <p>No tasks available. Add a new task to get started.</p>
           )}
@@ -400,11 +436,11 @@ const ProductBacklog = () => {
       ):(
         <div style={styles.kanbanBoard}>
           {tasks.length > 0 ? (
-            tasks
-              .filter (task => {
+            sortTasks(
+              tasks.filter(task => {
                 return (filterTag === '' || task.Tags === filterTag);
               })
-              .map((task, index) => <TaskCard key={index} task={task} />)
+            ).map((task, index) => <TaskCard key={index} task={task} />)
           ) : (
             <p>No tasks available. Add a new task to get started.</p>
           )}
