@@ -8,6 +8,7 @@ import TeamDashboard from './components/TeamDashboard';
 import ChangePassword from './components/ChangePassword'; 
 import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import Login from './components/Login'; 
+import Kanban from './components/Kanban';
 
 function App() {
   // Retrieve the login and userId from localStorage, if available
@@ -37,6 +38,7 @@ function App() {
           <Route path="/teamdash" element={isLoggedIn && isAdmin ? <TeamDashboard /> : <Navigate to="/login" />} />
           <Route path="/changepassword" element={isLoggedIn && userId ? <ChangePassword userId={userId} /> : <Navigate to="/login" />} />
           <Route path="/" element={isLoggedIn ? <Navigate to="/sprints" /> : <Navigate to="/login" />} />
+          <Route path="/kanban/:id" element={isLoggedIn ? <Kanban /> : <Navigate to="/login" />} />
         </Routes>
       </main>
     </div>

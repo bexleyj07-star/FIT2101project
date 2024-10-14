@@ -17,6 +17,7 @@ const Kanban = () => {
 
     // Function to fetch the sprint for which the kanban board should relate to
     const fetchSprint = async(id) => {
+        console.log(`Fetched sprint with id ${id}`)
         try{
             const sprintDoc = doc(db, 'sprints', id);
             const sprintSnapshot = await getDoc(sprintDoc);
@@ -43,6 +44,7 @@ const Kanban = () => {
     // Ensuring the sprint is fetched on load
     useEffect(() => {
         fetchSprint(id); 
+        console.log("fetching")
         fetchTeamMembers();
     }, [id]);
 
@@ -118,6 +120,7 @@ const Kanban = () => {
 
     const handleShowChart = () => {
         setShowChart(!showChart);
+    }
 
     const assignMember = async (taskId, memberDocId) => {
         try {
@@ -235,5 +238,5 @@ const Kanban = () => {
         </div>
     )
 }
-}
+
 export default Kanban;
