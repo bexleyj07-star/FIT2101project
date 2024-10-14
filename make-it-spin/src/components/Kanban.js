@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { collection, addDoc, doc, deleteDoc, getDocs,getDoc, updateDoc} from 'firebase/firestore'; 
+import { collection, addDoc, doc, deleteDoc, getDocs,getDoc, updateDoc, Timestamp} from 'firebase/firestore'; 
 import { db } from '../firebase.js'
 import { useNavigate } from 'react-router-dom';
 import './Kanban.css';
 import { useParams } from 'react-router-dom';
+import BurndownChart from './Burndown';
 
 
 const Kanban = () => {
@@ -11,6 +12,8 @@ const Kanban = () => {
     const [sprint,setSprint] = useState(null);
     const [teamMembers,setTeamMembers] = useState([]);
     const navigate = useNavigate();
+    const [showChart, setShowChart] = useState(false);
+
 
     // Function to fetch the sprint for which the kanban board should relate to
     const fetchSprint = async(id) => {
@@ -49,7 +52,10 @@ const Kanban = () => {
             await fetchSprint(id);
             const updatedTasks = sprint.sprintTasks.map((task) => {
                 if (task.id === taskId) {
-                  return { ...task, Status: 'in progress' }; 
+                    return { 
+                        ...task, 
+                        Status: 'in progress'
+                    }; 
                 }
                 return task; 
             });
@@ -65,13 +71,16 @@ const Kanban = () => {
         }
     };
 
-    // Funciton to change a task status from 'in progress' to 'done'
+    // Function to change a task status from 'in progress' to 'done'
     const finishTask = async (taskId) => {
         try {
             await fetchSprint(id);
             const updatedTasks = sprint.sprintTasks.map((task) => {
                 if (task.id === taskId) {
-                  return { ...task, Status: 'done' }; 
+                  return { ...task, 
+                    Status: 'done',
+                    DateCompleted: Timestamp.now() 
+                    }; 
                 }
                 return task; 
             });
@@ -105,6 +114,10 @@ const Kanban = () => {
         }
         
     }
+
+
+    const handleShowChart = () => {
+        setShowChart(!showChart);
 
     const assignMember = async (taskId, memberDocId) => {
         try {
@@ -142,6 +155,7 @@ const Kanban = () => {
         } catch (error) {
             console.log('Cannot assign team member', error);
         }
+
     }
 
     
@@ -157,6 +171,14 @@ const Kanban = () => {
             {!sprint.sprintCompleted && (
                 <button className='complete-sprint-button' onClick={completeSprint}>Complete Sprint</button>
             )}
+            {sprint.sprintActive || sprint.sprintCompleted ? (
+                <button className="show-chart-button" onClick={handleShowChart}>
+                    {showChart ? 'Hide Burndown Chart' : 'Show Burndown Chart'}
+                </button>
+            ) : null}
+            
+            {showChart && <BurndownChart sprint={sprint} />}
+
             <div className="kanban-columns">
                 <div className="kanban-column">
                     <h3>Not started</h3>
@@ -215,4 +237,3 @@ const Kanban = () => {
 }
 
 export default Kanban;
-
