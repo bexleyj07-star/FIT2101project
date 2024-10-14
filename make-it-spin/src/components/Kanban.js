@@ -10,6 +10,7 @@ import BurndownChart from './Burndown';
 const Kanban = () => {
     const { id } = useParams();
     const [sprint,setSprint] = useState(null);
+    const [teamMembers,setTeamMembers] = useState([]);
     const navigate = useNavigate();
     const [showChart, setShowChart] = useState(false);
 
@@ -29,9 +30,20 @@ const Kanban = () => {
         }
     }
 
+    const fetchTeamMembers = async() => {
+        const teamMembersCollectionRef = collection(db, 'team_members');
+        const teamMembersSnapshot = await getDocs(teamMembersCollectionRef);
+        const teamMembersData = teamMembersSnapshot.docs.map(doc => ({
+            docId: doc.id,  // Get the document ID
+            ...doc.data()  // Get the document data (name, etc.)
+        }));
+        setTeamMembers(teamMembersData)
+    }
+
     // Ensuring the sprint is fetched on load
     useEffect(() => {
         fetchSprint(id); 
+        fetchTeamMembers();
     }, [id]);
 
     // Funciton to change a task status from 'not started' to 'in progress'
@@ -103,8 +115,47 @@ const Kanban = () => {
         
     }
 
+
     const handleShowChart = () => {
         setShowChart(!showChart);
+
+    const assignMember = async (taskId, memberDocId) => {
+        try {
+            await fetchSprint(id);  
+    
+            // Fetch the team member's document from Firestore using the document ID
+            const memberDocRef = doc(db, 'team_members', memberDocId);
+            const memberSnapshot = await getDoc(memberDocRef);
+    
+            if (!memberSnapshot.exists()) {
+                console.log(`Team member document with ID ${memberDocId} not found`);
+                return;
+            }
+    
+            const selectedMember = memberSnapshot.data();  // Get the data from the document
+    
+            // Update the task with the selected member's name
+            const updatedTasks = sprint.sprintTasks.map(task => {
+                if (task.id === taskId) {
+                    return { ...task, AssignedTeamMembers: selectedMember.name };  // Update 'AssignedTeamMembers' with the member's name
+                }
+                return task;
+            });
+    
+            // Reference to the sprint document in Firestore
+            const sprintDocRef = doc(db, 'sprints', id);
+            
+            // Update Firestore with the new task list
+            await updateDoc(sprintDocRef, {
+                sprintTasks: updatedTasks,
+            });
+
+            fetchSprint(id);
+
+        } catch (error) {
+            console.log('Cannot assign team member', error);
+        }
+
     }
 
     
@@ -135,6 +186,18 @@ const Kanban = () => {
                         task.Status === "not started" && (
                             <li key={task.id}>
                                 {task.Description} - {task.StoryPoints} points
+                                {!sprint.sprintCompleted && (
+                                    <select className = "team-select" onChange={(event) => assignMember(task.id, event.target.value)}>
+                                    <option value="">{task.AssignedTeamMembers}</option>
+                                    {teamMembers.map(member => (
+                                        member.name !== task.AssignedTeamMembers ? (
+                                            <option key={member.docId} value={member.docId}>
+                                                {member.name}
+                                            </option>
+                                        ) : null
+                                ))}
+                                </select>
+                                )}
                                 {!sprint.sprintCompleted && (
                                 <button className="start-button" onClick={() => startTask(task.id)}>Start</button>
                                 )}
@@ -174,4 +237,3 @@ const Kanban = () => {
 }
 
 export default Kanban;
-

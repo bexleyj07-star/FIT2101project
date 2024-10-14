@@ -16,8 +16,6 @@
     margin: 5px;
   }
   
-
-
 .list-view {
   display: flex;
   flex-direction: column;
@@ -42,7 +40,6 @@
   display: flex; 
   flex-direction: row; 
   align-items: left; 
-  flex-grow: 1; 
   margin-right: 10px; 
 }
 
@@ -59,14 +56,13 @@
     border: 1px solid white;
     padding: 10px; 
     margin: 10px 0; 
-    width: 100%; 
+    width: 200px; 
     max-width: 200px; 
     box-sizing: border-box; 
     background-color: #f9f9f9;
   }
   
   .sprint-name {
-    flex: 2; /* Allows the name to take up more space */
     text-align: left; /* Align name to the left */
     margin-right: 20px; /* Space between name and date */
   }
@@ -74,15 +70,15 @@
   .card-view {
     display: flex;
     flex-wrap: wrap; 
-    gap: 16px; 
+    gap: 30px; 
     padding: 16px;
   }
   
   
   .sprint-date {
-    flex: 1; /* Allows space for the date */
-    text-align: center; /* Center-align the date */
-    margin-right: 20px; /* Space between date and delete button */
+    margin-top: 20px;
+    text-align: center; 
+    margin-right: 50px; 
   }
   
   .delete-button {
