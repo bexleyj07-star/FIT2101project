@@ -8,6 +8,10 @@ const ProductBacklog = () => {
   const [viewMode, setViewMode] = useState("list");
   const [teamMembers, setTeamMembers] = useState([]);
   const [errors, setErrors] = useState([]);
+  const [filterTag, setFilterTags] = useState('');
+  const [sortOption, setSortOption] = useState('');
+  const [isSortReversed, setIsSortReversed] = useState(false);
+  
 
   const toggleViewMode = () => {
     setViewMode(viewMode === 'list' ? 'card' : 'list');
@@ -217,6 +221,34 @@ const ProductBacklog = () => {
     
   };
 
+  const handleSortChange = (sortKey) => {
+    if (sortOption === sortKey) {
+      setIsSortReversed(!isSortReversed);
+    } else {
+      setSortOption(sortKey);
+      setIsSortReversed(false); 
+    }
+  };
+
+  const sortTasks = (tasks) => {
+    if (!sortOption) return tasks; 
+
+    const sortedTasks = [...tasks].sort((a,b) => {
+      if (sortOption === 'Priority') {
+        const priorityOrder = { high: 1, medium: 2, low: 3 };
+        return priorityOrder[a.Priority] - priorityOrder[b.Priority];
+      } else if (sortOption === 'CreationDate') {
+        return new Date(a.CreationDate) - new Date(b.CreationDate);
+      }
+      return 0;
+    });
+    return isSortReversed ? sortedTasks.reverse() : sortedTasks;
+  };
+
+
+  const filteredTasks = tasks.filter(task => {
+    return (filterTag === '' || task.Tags === filterTag);
+  });
 
   const TaskCard = ({ task }) => {
     const [isOpen, setIsOpen] = useState(false); 
@@ -242,7 +274,6 @@ const ProductBacklog = () => {
         </div>
     );
   };
-
 
   const Task = ({ task }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -279,6 +310,27 @@ const ProductBacklog = () => {
       <button onClick={toggleViewMode}>
         Switch to {viewMode === 'list' ? 'Card View' : 'List View'}
       </button>
+
+      <select value={filterTag} onChange={(e) => setFilterTags(e.target.value)}>
+        <option value="">No Tag Filter</option>
+        <option value="Frontend">Frontend</option>
+        <option value="Backend">Backend</option>
+        <option value="API">API</option>
+        <option value="Database">Database</option>
+        <option value="Framework">Framework</option>
+        <option value="Testing">Testing</option>
+        <option value="UI">UI</option>
+        <option value="UX">UX</option>
+      </select>
+
+      <div>
+        <button onClick={() => handleSortChange('Priority')}>
+          Sort by Priority {sortOption === 'Priority' ? (isSortReversed ? '▲' : '▼') : ''}
+        </button>
+        <button onClick={() => handleSortChange('CreationDate')}>
+          Sort by the Creation Date {sortOption === 'CreationDate' ? (isSortReversed ? '▲' : '▼') : ''}
+        </button>
+      </div>
 
       {showForm && (
         <div className="task-form">
@@ -365,19 +417,43 @@ const ProductBacklog = () => {
       {viewMode === 'list' ? (
         <div className="task-list">
           {tasks.length > 0 ? (
-            tasks.map((task, index) => <Task key={index} task={task} />)
+            sortTasks(
+              tasks.filter(task => {
+                return (filterTag === '' || task.Tags === filterTag);
+              })
+            ).map((task, index) => <Task key={index} task={task} />)
           ) : (
             <p>No tasks available. Add a new task to get started.</p>
+          )}
+
+          {tasks.filter(task => {
+            return (filterTag === '' || task.Tags === filterTag);
+          }).length === 0 && (
+            <p>
+              {filterTag && `There are no tasks associated with the tag "${filterTag}"`}
+            </p>
           )}
         </div>
       ):(
         <div style={styles.kanbanBoard}>
-        {tasks.length > 0 ? (
-          tasks.map((task, index) => <TaskCard key={index} task={task} />)
-        ) : (
-          <p>No tasks available. Add a new task to get started.</p>
-        )}
-      </div>
+          {tasks.length > 0 ? (
+            sortTasks(
+              tasks.filter(task => {
+                return (filterTag === '' || task.Tags === filterTag);
+              })
+            ).map((task, index) => <TaskCard key={index} task={task} />)
+          ) : (
+            <p>No tasks available. Add a new task to get started.</p>
+          )}
+
+          {tasks.filter(task => {
+            return (filterTag === '' || task.Tags === filterTag);
+          }).length === 0 && (
+            <p>
+              {filterTag && `There are no tasks associated with the tag "${filterTag}"`}
+            </p>
+          )}
+        </div>
       )}
     </div>
   );
