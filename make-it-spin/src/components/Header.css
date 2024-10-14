@@ -1,9 +1,9 @@
 .header {
   display: flex;
-  justify-content: space-between; /* Space between the logo and settings */
+  justify-content: space-between; /* Ensure space between the logo and navigation/settings */
   align-items: center;
   background-color: #333;
-  padding: 10px 20px;
+  padding: 5px 20px; /* Reduce vertical padding to decrease height */
   color: white;
 }
 
@@ -11,10 +11,17 @@
   margin: 0;
 }
 
+.nav-bar {
+  flex-grow: 1; /* This allows the nav-bar to take the available space */
+  display: flex;
+  justify-content: flex-start; /* Move the navigation items to the right */
+  padding-left: 25px;
+}
+
 .nav-bar ul {
   list-style: none;
   display: flex;
-  gap: 20px;
+  gap: 20px; /* Space between the nav items */
   margin: 0;
   padding: 0;
 }
@@ -60,10 +67,10 @@
   border: none;
   cursor: pointer;
   text-align: left;
-  color: #333; /* Button text color */
+  color: #333;
 }
 
 .popup-option:hover {
   background-color: #f0f0f0;
-  color: #2196f3; /* Hover text color */
+  color: #2196f3;
 }
