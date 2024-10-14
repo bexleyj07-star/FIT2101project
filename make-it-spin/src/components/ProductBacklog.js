@@ -301,7 +301,7 @@ const ProductBacklog = () => {
   };
 
   return (
-    <div className="App">
+    <div className="ProductBacklog">
       <h1>Product Backlog</h1>
       <button onClick={toggleForm}>
         {showForm ? "Cancel" : "Add New Task"}

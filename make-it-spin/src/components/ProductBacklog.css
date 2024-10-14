@@ -1,6 +1,10 @@
 .ProductBacklog {
     font-family: Arial, sans-serif;
     padding: 20px;
+    height: 100vh;  
+    background: linear-gradient(135deg, #4facfe, #b69efe);
+    overflow-y: auto;
+    
   }
   
   button {
@@ -67,7 +71,7 @@
   }
   
   .card {
-    background-color: #fff;
+    background-color: #fff; 
     padding: 10px;
     margin: 10px;
     border: 2px solid #ddd;
@@ -76,7 +80,9 @@
     width: 250px;
     cursor: pointer;
   }
-  
+
+
+
   .card-buttons {
     display: flex;
     justify-content: space-between;
