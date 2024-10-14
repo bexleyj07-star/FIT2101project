@@ -11,7 +11,7 @@ const TeamMemberPage = () => {
     const [showAddMemberForm, setShowAddMemberForm] = useState(false); 
     const [newMemberName, setNewMemberName] = useState(''); 
     const [newMemberEmail, setNewMemberEmail] = useState(''); 
-    const [editingMember, setEditingMember] = useState(null); // To handle editing state
+    const [editingMember, setEditingMember] = useState(null); 
 
     useEffect(() => {
         const fetchMembers = async () => {
@@ -30,7 +30,15 @@ const TeamMemberPage = () => {
         e.preventDefault();
         if (newMemberName && newMemberEmail) {
             const initials = newMemberName.split(' ').map(word => word[0]).join('');
-            const newMember = { initials, name: newMemberName, email: newMemberEmail, color: '#4caf50', password: '12345' };
+            const username = newMemberEmail.split('@')[0]; // Extract username from email
+            const newMember = { 
+                initials, 
+                name: newMemberName, 
+                email: newMemberEmail, 
+                username: username, // Add username field
+                color: '#4caf50', 
+                password: '12345' 
+            };
 
             const docRef = await addDoc(collection(db, "team_members"), newMember);
 
@@ -117,7 +125,7 @@ const TeamMemberPage = () => {
                         <li className="memberItem" key={member.id}>
                             <div className="avatar" style={{ backgroundColor: member.color }}>{member.initials}</div>
                             <div className="memberDetails">
-                                <span>{member.name}</span> - <span>{member.email}</span>
+                                <span>{member.name}</span> - <span>{member.email}</span> ({member.username}) 
                             </div>
                             <button 
                                 className="editButton" 
