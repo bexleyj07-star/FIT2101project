@@ -1,21 +1,14 @@
 import React, { useState } from 'react';
 import './Header.css';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom'; // Import useNavigate for routing
 
-const Header = ({ isAdmin, handleLogout }) => {
-  const [showSettings, setShowSettings] = useState(false); // For showing/hiding the settings menu
-  const navigate = useNavigate();
+const Header = ({ isAdmin, setIsLoggedIn }) => {
+  const [showSettings, setShowSettings] = useState(false);
+  const navigate = useNavigate(); // Use navigate for navigation
 
-  // Navigate to Change Password page
-  const handleChangePassword = () => {
-    setShowSettings(false); // Close the settings menu
-    navigate('/changepassword'); // Navigate to the change password page
-  };
-
-  // Handle log out
-  const handleLogOut = () => {
-    setShowSettings(false); // Close the settings menu
-    handleLogout(); // Log the user out
+  const logOutHandler = () => {
+    setIsLoggedIn(false);
+    navigate('/login'); // Redirect to login page after logging out
   };
 
   return (
@@ -35,18 +28,18 @@ const Header = ({ isAdmin, handleLogout }) => {
           )}
         </ul>
       </nav>
-
-      {/* Settings Button */}
       <div className="settings-container">
         <button className="settings-button" onClick={() => setShowSettings(!showSettings)}>
-          ⚙️
+          <span role="img" aria-label="settings">⚙️</span>
         </button>
-
-        {/* Inline modal-like popup */}
         {showSettings && (
           <div className="settings-popup">
-            <button className="popup-option" onClick={handleChangePassword}>Change Password</button>
-            <button className="popup-option" onClick={handleLogOut}>Log Out</button>
+            <button className="popup-option" onClick={() => navigate('/changepassword')}>
+              Change Password
+            </button>
+            <button className="popup-option" onClick={logOutHandler}>
+              Log Out
+            </button>
           </div>
         )}
       </div>
