@@ -57,7 +57,6 @@ async function LoadData({start_date, end_date}) {
     const start_time = start_date_format.getTime();
 
     days = Math.round((end_time - start_time)/(1000 * 60 * 60 * 24)) + 1;
-    console.log(days);
 
     // run through members
     snapshot_members.forEach((doc) => {
@@ -82,9 +81,6 @@ async function LoadData({start_date, end_date}) {
 
             // retrieve attributes into constants
             const log_email = doc.data().user_email;
-            console.log(log_email);
-            console.log(member_map.has(log_email));
-            console.log(member_map);
 
             if (!(member_map.has(log_email))){
                 return; 
@@ -92,12 +88,10 @@ async function LoadData({start_date, end_date}) {
 
             // convert hours to num
             const log_hours = Number(doc.data().hours); 
-            console.log('hello ' + log_hours);
             
             // add hours to total hours worked
             const member1 = member_map.get(log_email);
             member1.addTotal(log_hours);
-            console.log(member1);
 
             console.log(member_map);
         });
@@ -140,25 +134,35 @@ function TeamMembers(){
 // section displaying list members
 function ListMembers(){
     return( 
-        <table>
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Average Time</th>
-                </tr>
-            </thead>
-            <tbody>
-                {Array.from(member_map).map(([key, value]) => (
-                    <tr key={key}>
-                        <td>{value.getName()}</td>
-                        <td>{value.getEmail()}</td>
-                        <td>{value.getTotal() / days}</td>
-                    </tr>
-                ))}
-            </tbody>
-        </table>
+        <ul>
+            {Array.from(member_map).map(([key, value]) => {
+                return <CardViewMember member={value}/>
+            })}
+        </ul>
     )
+}
+
+function CardViewMember({member}){
+    return(
+        <li className="teamdashmember" key={member.getEmail()}>
+            <div className="nameFragment">
+                {member.getName()}
+            </div>
+            <div className="emailFragment">
+                {member.getEmail()}
+            </div>
+            <div className="hoursFragment">
+                {member.getTotal() / days}
+            </div>
+            <button className="buttonFragment">
+                View Graph
+            </button>
+        </li>
+    )
+}
+
+function Popup(){
+
 }
 
 export default TeamDashboardMain;
