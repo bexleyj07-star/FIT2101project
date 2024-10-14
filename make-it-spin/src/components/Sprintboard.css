@@ -4,7 +4,9 @@
     align-items: center; 
     justify-content: flex-start; 
     min-height: 100vh; 
-    padding: 20px; 
+    padding: 20px;  
+    background: linear-gradient(135deg, #4facfe, #b69efe);
+    overflow-y: auto;
   }
   
   .controls {

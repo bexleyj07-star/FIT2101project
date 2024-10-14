@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { collection, addDoc, doc, deleteDoc, getDocs, updateDoc} from 'firebase/firestore'; 
 import { db } from '../firebase.js'
 import { useNavigate } from 'react-router-dom';
-import './SprintBoard.css';
+import './Sprintboard.css';
 import { useParams } from 'react-router-dom';
 import TaskModal from './TaskModal';
 
