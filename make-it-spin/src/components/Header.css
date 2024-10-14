@@ -3,7 +3,7 @@
   justify-content: space-between; /* Space between logo and settings */
   align-items: center;
   background-color: #333;
-  padding: 10px 20px; 
+  padding: 10px 20px;
   color: white;
 }
 
@@ -31,6 +31,7 @@
 }
 
 .settings {
+  position: relative; /* Position settings relative to dropdown */
   margin-left: auto; /* Push settings to the right */
 }
 
@@ -41,4 +42,33 @@
 
 .settings-icon:hover {
   color: #ccc; /* Change color on hover */
+}
+
+/* Dropdown Modal Styling */
+.dropdown-modal {
+  position: absolute;
+  top: 40px; /* Adjust based on header height */
+  right: 10px; /* Align to the right of the settings icon */
+  background-color: white;
+  padding: 15px;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 6px;
+  width: 180px;
+  z-index: 1000;
+}
+
+.modal-button {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  background-color: #2196f3;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.modal-button:hover {
+  background-color: #1976d2;
 }
