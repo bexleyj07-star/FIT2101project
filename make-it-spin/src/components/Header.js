@@ -1,7 +1,7 @@
-// Header.js
 import React from 'react';
 import './Header.css';
-import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { FaCog } from 'react-icons/fa'; // Import a settings icon
 
 const Header = ({ isAdmin }) => {
   return (
@@ -18,6 +18,12 @@ const Header = ({ isAdmin }) => {
               <li><Link to="/teammembers">Team Member Page</Link></li></>)}
         </ul>
       </nav>
+      {/* Add settings button on the right */}
+      <div className="settings">
+        <Link to="/settings">
+          <FaCog size={24} title="Settings" className="settings-icon" />
+        </Link>
+      </div>
     </header>
   );
 }
