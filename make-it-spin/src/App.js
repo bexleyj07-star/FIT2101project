@@ -6,18 +6,26 @@ import ProductBacklog from './components/ProductBacklog';
 import TeamMemberPage from './components/TeamMemberPage';
 import TeamDashboard from './components/TeamDashboard';
 import Kanban from './components/Kanban';
-import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate, useNavigate } from 'react-router-dom';
 import Login from './components/Login'; // Import the Login component
 import ChangePassword from './components/ChangePassword'; // Import Change Password page
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); // Track if the user is logged in
   const [isAdmin, setIsAdmin] = useState(false); // Check if the user is an admin
+  const navigate = useNavigate(); // For navigation
+
+  // Function to handle log out
+  const handleLogout = () => {
+    setIsLoggedIn(false); // Set login status to false
+    setIsAdmin(false); // Reset admin status
+    navigate('/login'); // Redirect to the login page
+  };
 
   return (
     <div className="App">
       {/* Only show the header if the user is logged in */}
-      {isLoggedIn && <Header isAdmin={isAdmin} />}
+      {isLoggedIn && <Header isAdmin={isAdmin} handleLogout={handleLogout} />}
       
       <main>
         <Routes>
