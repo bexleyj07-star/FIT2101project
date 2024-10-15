@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import './Kanban.css';
 import { useParams } from 'react-router-dom';
 import BurndownChart from './Burndown';
+import TaskInfo from './TaskInfo.js';
 
 
 const Kanban = () => {
@@ -13,6 +14,9 @@ const Kanban = () => {
     const [teamMembers,setTeamMembers] = useState([]);
     const navigate = useNavigate();
     const [showChart, setShowChart] = useState(false);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [currentTask, setCurrentTask] = useState(null);
+    const [hoursInput, setHoursInput] = useState({});
 
 
     // Function to fetch the sprint for which the kanban board should relate to
@@ -22,7 +26,8 @@ const Kanban = () => {
             const sprintDoc = doc(db, 'sprints', id);
             const sprintSnapshot = await getDoc(sprintDoc);
             if (sprintSnapshot.exists()) {
-                setSprint(sprintSnapshot.data());
+                const sprintData = sprintSnapshot.data();
+                setSprint(sprintData); // Update local state with the fetched sprint data
             } else{
                 console.error("Sprint can't be found")
             }
@@ -35,8 +40,8 @@ const Kanban = () => {
         const teamMembersCollectionRef = collection(db, 'team_members');
         const teamMembersSnapshot = await getDocs(teamMembersCollectionRef);
         const teamMembersData = teamMembersSnapshot.docs.map(doc => ({
-            docId: doc.id,  // Get the document ID
-            ...doc.data()  // Get the document data (name, etc.)
+            docId: doc.id,  
+            ...doc.data()  
         }));
         setTeamMembers(teamMembersData)
     }
@@ -117,10 +122,76 @@ const Kanban = () => {
         
     }
 
-
+    // Function to handle whether the burndown is showing
     const handleShowChart = () => {
         setShowChart(!showChart);
     }
+
+    // Function to handle when the hours input is changed
+    const handleHoursChange = (taskId, value) => {
+        const numericValue = value === '' ? null : Number(value); 
+        // Update the hours input for the specific task
+        setHoursInput(prevState => ({
+            ...prevState,
+            [taskId]: numericValue, 
+        }));
+    };
+
+    // Function to add hour logs to a task
+    const logHours = async (taskId) => {
+        console.log('logHours called for taskId:', taskId);
+        try {
+            // Fetch the latest data directly from Firestore
+            const sprintDocRef = doc(db, 'sprints', id);
+            const sprintSnapshot = await getDoc(sprintDocRef);
+            
+            if (!sprintSnapshot.exists()) {
+                console.log('Sprint document does not exist');
+                return;
+            }
+    
+            const currentSprint = sprintSnapshot.data();
+            const hoursLogged = hoursInput[taskId];
+
+            // updating the tasks
+            const updatedTasks = currentSprint.sprintTasks.map(task => {
+                if (task.id === taskId) {
+                    const taskLog = {
+                        hours: hoursLogged, 
+                        date: new Date().toISOString(), 
+                        user: task.AssignedTeamMembers 
+                    };
+                    const newTaskLogs = task.taskLogs ? [...task.taskLogs] : [];
+                    newTaskLogs.push(taskLog);
+    
+                    return {
+                        ...task,
+                        taskLogs: newTaskLogs
+                    };
+                }
+                return task;
+            });
+    
+            // updating Firestore with the new task list
+            await updateDoc(sprintDocRef, {
+                sprintTasks: updatedTasks,
+            });
+    
+            // refreshing local state with the latest data from Firestore
+            const updatedSprintSnapshot = await getDoc(sprintDocRef);
+            setSprint(updatedSprintSnapshot.data());
+    
+        } catch (error) {
+            console.log('Cannot log hours', error);
+        }
+    
+        setHoursInput(prevState => ({
+            ...prevState,
+            [taskId]: null
+        }));
+    };
+
+
 
     const assignMember = async (taskId, memberDocId) => {
         try {
@@ -161,6 +232,11 @@ const Kanban = () => {
 
     }
 
+    const handleTaskClick = (task) => {
+        setCurrentTask(task); // Set the clicked task
+        setIsModalOpen(true); // Open the modal
+    };
+
     
     // ensuring that the page doesnt crash if the sprint has not been found yet
     if (!sprint) {
@@ -187,8 +263,12 @@ const Kanban = () => {
                     <h3>Not started</h3>
                     {sprint.sprintTasks.map(task => (
                         task.Status === "not started" && (
-                            <li key={task.id}>
-                                {task.Description} - {task.StoryPoints} points
+                            <li>
+                                <span className="task-list-item"
+                                onClick={() => handleTaskClick(task)}
+                                >
+                                {task.Name} - {task.StoryPoints} points
+                                </span> 
                                 {!sprint.sprintCompleted && (
                                     <select className = "team-select" onChange={(event) => assignMember(task.id, event.target.value)}>
                                     <option value="">{task.AssignedTeamMembers}</option>
@@ -213,21 +293,38 @@ const Kanban = () => {
                     {sprint.sprintTasks.map(task => (
                         task.Status === "in progress" && (
                             <li key={task.id}>
-                                {task.Description} - {task.StoryPoints} points
+                                <span className="task-list-item-middle"
+                                onClick={() => handleTaskClick(task)}
+                                >
+                                {task.Name} - {task.StoryPoints} points
+                                </span>
+
                                 {!sprint.sprintCompleted && (
-                                <button className="complete-button" onClick={() => finishTask(task.id)}>Complete</button>
+                                <div>
+                                    <input className="hours-input"
+                                        type="number"
+                                        value={hoursInput[task.id] || ''}
+                                        onChange={(e) => handleHoursChange(task.id, e.target.value)}
+                                        placeholder="Hours"
+                                    />
+                                    <button className="log-button" onClick={() => logHours(task.id)}>Log</button>
+                                    <button className="complete-button" onClick={() => finishTask(task.id)}>Complete</button>
+                                </div>
                                 )}
                             </li>
                             )
                     ))}
-                    
                 </div>
                 <div className="kanban-column">
                     <h3>Done</h3>
                         {sprint.sprintTasks.map(task => (
                             task.Status === "done" && (
                                 <li key={task.id}>
-                                    {task.Description} - {task.StoryPoints} points
+                                    <span className="task-list-item"
+                                    onClick={() => handleTaskClick(task)}
+                                    >
+                                    {task.Name} - {task.StoryPoints} points
+                                    </span>
                                 </li>  
                                 )
                             )
@@ -235,6 +332,12 @@ const Kanban = () => {
                     
                 </div>
             </div>
+            {isModalOpen && (
+                    <TaskInfo
+                        task={currentTask}
+                        onClose={() => setIsModalOpen(false)} 
+                    />
+                )}
         </div>
     )
 }
