@@ -25,3 +25,5 @@ yarn-error.log*
 config.js
 
 TODO
+package.jason
+package-lock.jason
