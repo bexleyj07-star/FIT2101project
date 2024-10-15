@@ -16,7 +16,7 @@ const Kanban = () => {
     const [showChart, setShowChart] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [currentTask, setCurrentTask] = useState(null);
-    const [hoursInput, setHoursInput] = useState({});
+    const [hoursInput, setHoursInput] = useState('');
 
 
     // Function to fetch the sprint for which the kanban board should relate to
@@ -128,67 +128,30 @@ const Kanban = () => {
     }
 
     // Function to handle when the hours input is changed
-    const handleHoursChange = (taskId, value) => {
+    const handleHoursChange = (value) => {
         const numericValue = value === '' ? null : Number(value); 
-        // Update the hours input for the specific task
-        setHoursInput(prevState => ({
-            ...prevState,
-            [taskId]: numericValue, 
-        }));
+        // Update the hours input directly, since it's no longer an object keyed by taskId
+        setHoursInput(numericValue);
     };
 
     // Function to add hour logs to a task
-    const logHours = async (taskId) => {
-        console.log('logHours called for taskId:', taskId);
+    const logHours = async (task) => {
         try {
-            // Fetch the latest data directly from Firestore
-            const sprintDocRef = doc(db, 'sprints', id);
-            const sprintSnapshot = await getDoc(sprintDocRef);
-            
-            if (!sprintSnapshot.exists()) {
-                console.log('Sprint document does not exist');
-                return;
-            }
-    
-            const currentSprint = sprintSnapshot.data();
-            const hoursLogged = hoursInput[taskId];
-
-            // updating the tasks
-            const updatedTasks = currentSprint.sprintTasks.map(task => {
-                if (task.id === taskId) {
-                    const taskLog = {
-                        hours: hoursLogged, 
-                        date: new Date().toISOString(), 
-                        user: task.AssignedTeamMembers 
-                    };
-                    const newTaskLogs = task.taskLogs ? [...task.taskLogs] : [];
-                    newTaskLogs.push(taskLog);
-    
-                    return {
-                        ...task,
-                        taskLogs: newTaskLogs
-                    };
-                }
-                return task;
-            });
-    
-            // updating Firestore with the new task list
-            await updateDoc(sprintDocRef, {
-                sprintTasks: updatedTasks,
-            });
-    
-            // refreshing local state with the latest data from Firestore
-            const updatedSprintSnapshot = await getDoc(sprintDocRef);
-            setSprint(updatedSprintSnapshot.data());
+            // Fetch the latest data directly from Firestore (if needed for validation)
+            console.log(hoursInput)
+            console.log(task.AssignedTeamMembers)
+            const taskLog = {
+                hours: hoursInput, 
+                date: Timestamp.now(),
+                user_name: task.AssignedTeamMembers 
+            };
+        
+            // Add a new document to the 'worklog' collection with the task log data
+            await addDoc(collection(db, 'worklog'), taskLog);
     
         } catch (error) {
             console.log('Cannot log hours', error);
         }
-    
-        setHoursInput(prevState => ({
-            ...prevState,
-            [taskId]: null
-        }));
     };
 
 
@@ -214,17 +177,20 @@ const Kanban = () => {
             // Update the task with the selected member's name
             const updatedTasks = sprint.sprintTasks.map(task => {
                 if (task.id === taskId) {
-                    const memberHisory=task.MemberHistory
-                    ? [...task.memberHistory, { name: selectedMember.name, date: strDate }]
-                    : [{ name: selectedMember.name, date: strDate }];                    
-                    return { ...task, AssignedTeamMembers: selectedMember.name
-                        , MemberHistory: memberHisory };
-                      // Update 'AssignedTeamMembers' with the member's name
+                    const memberHistory = task.MemberHistory
+                        ? [...task.MemberHistory, { name: selectedMember.name, date: strDate }]
+                        : [{ name: selectedMember.name, date: strDate }];
+            
+                    return {
+                        ...task,
+                        AssignedTeamMembers: selectedMember.name,
+                        MemberHistory: memberHistory 
+                    };
                 }
                 return task;
             });
     
-            // Reference to the sprint document in Firestore
+           
             const sprintDocRef = doc(db, 'sprints', id);
             
             // Update Firestore with the new task list
@@ -311,11 +277,11 @@ const Kanban = () => {
                                 <div>
                                     <input className="hours-input"
                                         type="number"
-                                        value={hoursInput[task.id] || ''}
-                                        onChange={(e) => handleHoursChange(task.id, e.target.value)}
+                                        value={hoursInput || ''}
+                                        onChange={(e) => handleHoursChange(e.target.value)}
                                         placeholder="Hours"
                                     />
-                                    <button className="log-button" onClick={() => logHours(task.id)}>Log</button>
+                                    <button className="log-button" onClick={() => logHours(task)}>Log</button>
                                     <button className="complete-button" onClick={() => finishTask(task.id)}>Complete</button>
                                 </div>
                                 )}

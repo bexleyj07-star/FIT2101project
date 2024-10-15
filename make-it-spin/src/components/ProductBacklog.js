@@ -101,6 +101,7 @@ const ProductBacklog = () => {
       Status: newTask.Status,
       DateCompleted: newTask.DateCompleted,
       CreationDate: currentDate,
+      MemberHistory: [{ name: newTask.AssignedTeamMembers, date: currentDate }]
     };
     const docRef = await addDoc(collection(db, "available_tasks"), newItem);
     setTasks([...tasks, { id: docRef.id, ...newItem }]);
@@ -151,7 +152,7 @@ const ProductBacklog = () => {
   const [editTaskId, setEditTaskId] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
 
-
+  const currentDate = new Date().toISOString();
   //edited task
   const handelEdit = (task) => {
     setNewTask({
@@ -181,6 +182,7 @@ const ProductBacklog = () => {
     if (!validation()) {
       return;
     }
+    const editedTask = tasks.find(task => task.id === editTaskId);
 
     const updatedTask = {
       Name: newTask.Name,
@@ -193,6 +195,10 @@ const ProductBacklog = () => {
       Status: newTask.Status,
       DateCompleted: newTask.DateCompleted,
       CreationDate: tasks.find(task => task.id === editTaskId).CreationDate,
+      MemberHistory: editedTask.MemberHistory 
+      ? [...editedTask.MemberHistory, { name: newTask.AssignedTeamMembers, date: currentDate }]
+      : [{ name: newTask.AssignedTeamMembers, date: currentDate }],
+
     };
     const docRef = doc(db, "available_tasks", editTaskId);
 
@@ -294,8 +300,8 @@ const ProductBacklog = () => {
           </div>
         )}
         <div className="task-buttons">
-        <button onClick={() => handelEdit(task)}><FaTrashAlt /> </button>
-        <button onClick={() => handelDelete(task)}><FaEdit /> </button>
+        <button onClick={() => handelEdit(task)}><FaEdit /> </button>
+        <button onClick={() => handelDelete(task)}><FaTrashAlt /> </button>
       </div>
       </div>
     );
