@@ -142,12 +142,12 @@ const Sprint = () => {
 
 
     const addSprint = async () => {
-        const today = new Date();
+        const today = new Date().setHours(0,0,0,0);
         const sprintStartDate = new Date(sprintStart);
         const sprintEndDate = new Date(sprintEnd);
         
         // Ensure sprintStart and sprintEnd are valid dates (end must be after start and both must be in the future)
-        if (sprintStartDate > today && sprintEndDate > today && sprintEndDate > sprintStartDate) {
+        if (sprintStartDate >= today && sprintEndDate > today && sprintEndDate > sprintStartDate) {
             try {
                 // adding to document to the firestore 
                 const sprintRef = await addDoc(collection(db, "sprints"), {

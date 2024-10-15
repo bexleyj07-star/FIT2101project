@@ -1,15 +1,35 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './Header.css';
-import { Link, useNavigate } from 'react-router-dom'; // Import useNavigate for routing
+import { Link, useNavigate } from 'react-router-dom'; 
 
 const Header = ({ isAdmin, setIsLoggedIn }) => {
   const [showSettings, setShowSettings] = useState(false);
-  const navigate = useNavigate(); // Use navigate for navigation
+  const navigate = useNavigate(); 
+  const settingsRef = useRef(null); // Reference for the settings popup
 
   const logOutHandler = () => {
     setIsLoggedIn(false);
-    navigate('/login'); // Redirect to login page after logging out
+    navigate('/login'); 
   };
+
+  // Detect clicks outside the settings popup
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (settingsRef.current && !settingsRef.current.contains(event.target)) {
+        setShowSettings(false); // Close the settings popup
+      }
+    };
+
+    if (showSettings) {
+      document.addEventListener('mousedown', handleClickOutside);
+    } else {
+      document.removeEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showSettings]);
 
   return (
     <header className="header">
@@ -28,7 +48,7 @@ const Header = ({ isAdmin, setIsLoggedIn }) => {
           )}
         </ul>
       </nav>
-      <div className="settings-container">
+      <div className="settings-container" ref={settingsRef}>
         <button className="settings-button" onClick={() => setShowSettings(!showSettings)}>
           <span role="img" aria-label="settings">⚙️</span>
         </button>
