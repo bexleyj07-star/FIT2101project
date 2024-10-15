@@ -1,8 +1,13 @@
 import React, { useEffect, useState } from "react";
 import "./TeamDashboardMain.css";
 
+import { Chart as ChartJS, Title } from 'chart.js'; 
+import { Bar } from 'react-chartjs-2';
+
 import { collection, getDocs, query } from "firebase/firestore";
 import { db } from "../firebase.js";
+
+ChartJS.register(Title)
 
 // class representing a member object containing relevant information
 class Member {
@@ -175,6 +180,13 @@ function TeamMembers(){
 function ListMembers(){
     return( 
         <ul className="listMembers">
+            <li className="teamDashMember">
+                <div className="teamDashMemberDetails">
+                    <span className="spanItem" id="headerName">Name</span>
+                    <span className="spanItem" id="headerEmail">Email</span>
+                    <span className="spanItem" id="headerHours">Avg Hours Worked</span>
+                </div>
+            </li>
             {Array.from(member_map).map(([key, value]) => {
                 return <CardViewMember member={value}/>
             })}
@@ -183,20 +195,112 @@ function ListMembers(){
 }
 
 function CardViewMember({member}){
+    const [popup,setPopup] = useState(false);
+
+    const handleOnClick = () =>{
+        if (!popup){
+            setPopup(true);
+        } else {
+            setPopup(false);
+        }
+    }
+
     return(
         <li className="teamDashMember" key={member.getEmail()}>
             <div className="teamDashMemberDetails">
-                <span>{member.getName()}</span> <span>{member.getEmail()}</span> <span>{member.getTotal() / days}</span>
+                <span className="spanItem" id="spanName">
+                    {member.getName()}
+                </span>
+                <span className="spanItem" id="spanEmail">
+                    {member.getEmail()}
+                </span> 
+                <span className="spanItem" id="spanHours">
+                    {member.getTotal() / days}
+                </span>
             </div>
-            <button className="buttonFragment">
+            <button className="buttonFragment" onClick={handleOnClick}>
                 View Graph
             </button>
+            {
+                popup && <Popup handleOnClick={handleOnClick} member={member}></Popup>
+            }
         </li>
     )
 }
 
-function Popup(){
+function Popup({handleOnClick, member}){
+    return(<>
+        <div className="background" onClick={() => handleOnClick()}></div>
+        <div className="centreDiv">
+            <div className="popup">
+                <div className="bargraph">
+                    <BarChart member={member}></BarChart>
+                </div>
+            </div>
+        </div>
+    </>)
+}
 
+function BarChart({member}){
+    console.log(member);
+    const dates = []
+    const hours = []
+
+    const data = {
+        labels: dates,
+        datasets: [
+            {
+                label: 'Hours worked on day',
+                data: hours,
+                backgroundColor: 'aqua',
+                borderColor: 'black',
+                borderWidth: 1,
+            }
+        ]
+    }
+
+    const options = {
+        plugins:{
+            title:{
+                display:true,
+                text:'Hours Worked for ' + member.getName(),
+            }
+        },
+        scales:{
+            y: {
+                title: {
+                    text: 'Hours logged',
+                    display: true,
+                },
+            },
+            x: {
+                title: {
+                    text: 'Date logged',
+                    display: true,
+                },
+            }
+        }
+    }
+
+    const addToArray = (value,key,map) => {
+        hours.push(value[1]);
+        const dateString = value[0].toDateString();
+        dates.push(dateString.slice(4));
+    }
+
+    const worklog = member.getWorklog();
+    
+    worklog.forEach(addToArray);
+
+    console.log(worklog);
+    console.log(hours);
+
+    return (
+        <Bar
+            data={data}
+            options={options}
+        />
+    )
 }
 
 export default TeamDashboardMain;
