@@ -101,6 +101,7 @@ const ProductBacklog = () => {
       Status: newTask.Status,
       DateCompleted: newTask.DateCompleted,
       CreationDate: currentDate,
+      MemberHistory: [{ name: newTask.teamMembers, date: strDate }]
     };
     const docRef = await addDoc(collection(db, "available_tasks"), newItem);
     setTasks([...tasks, { id: docRef.id, ...newItem }]);
@@ -193,6 +194,10 @@ const ProductBacklog = () => {
       Status: newTask.Status,
       DateCompleted: newTask.DateCompleted,
       CreationDate: tasks.find(task => task.id === editTaskId).CreationDate,
+      MemberHistory: editedTask.MemberHistory 
+      ? [...editedTask.MemberHistory, { name: newTask.teamMembers, date: strDate }]
+      : [{ name: newTask.teamMembers, date: strDate }],
+
     };
     const docRef = doc(db, "available_tasks", editTaskId);
 
