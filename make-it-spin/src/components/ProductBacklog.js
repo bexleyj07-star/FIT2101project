@@ -294,8 +294,8 @@ const ProductBacklog = () => {
           </div>
         )}
         <div className="task-buttons">
-        <button onClick={() => handelEdit(task)}><FaTrashAlt /> </button>
-        <button onClick={() => handelDelete(task)}><FaEdit /> </button>
+        <button onClick={() => handelEdit(task)}><FaEdit /> </button>
+        <button onClick={() => handelDelete(task)}><FaTrashAlt /> </button>
       </div>
       </div>
     );

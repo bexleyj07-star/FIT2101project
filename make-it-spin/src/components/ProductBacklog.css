@@ -1,8 +1,8 @@
 .ProductBacklog {
-    font-family: Arial, sans-serif;
+    font-family: Arial;
     padding: 20px;
     height: 100vh;  
-    background: linear-gradient(135deg, #4facfe, #b69efe);
+    background: linear-gradient(131deg, #4facfe 34%, #b69efe 100%);
     overflow-y: auto;
     
   }
