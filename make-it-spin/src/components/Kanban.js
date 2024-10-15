@@ -177,17 +177,20 @@ const Kanban = () => {
             // Update the task with the selected member's name
             const updatedTasks = sprint.sprintTasks.map(task => {
                 if (task.id === taskId) {
-                    const memberHisory=task.MemberHistory
-                    ? [...task.memberHistory, { name: selectedMember.name, date: strDate }]
-                    : [{ name: selectedMember.name, date: strDate }];                    
-                    return { ...task, AssignedTeamMembers: selectedMember.name
-                        , MemberHistory: memberHisory };
-                      // Update 'AssignedTeamMembers' with the member's name
+                    const memberHistory = task.MemberHistory
+                        ? [...task.MemberHistory, { name: selectedMember.name, date: strDate }]
+                        : [{ name: selectedMember.name, date: strDate }];
+            
+                    return {
+                        ...task,
+                        AssignedTeamMembers: selectedMember.name,
+                        MemberHistory: memberHistory 
+                    };
                 }
                 return task;
             });
     
-            // Reference to the sprint document in Firestore
+           
             const sprintDocRef = doc(db, 'sprints', id);
             
             // Update Firestore with the new task list
