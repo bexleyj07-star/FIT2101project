@@ -130,14 +130,14 @@ const Kanban = () => {
     // Function to handle when the hours input is changed
     const handleHoursChange = (value) => {
         const numericValue = value === '' ? null : Number(value); 
-        // Update the hours input directly, since it's no longer an object keyed by taskId
+        // Updating the hours
         setHoursInput(numericValue);
     };
 
     // Function to add hour logs to a task
     const logHours = async (task) => {
         try {
-            // Fetch the latest data directly from Firestore (if needed for validation)
+            // Fetch the latest data 
             console.log(hoursInput)
             console.log(task.AssignedTeamMembers)
             const taskLog = {
@@ -155,7 +155,7 @@ const Kanban = () => {
     };
 
 
-
+    // Function to assign a team member to a task
     const assignMember = async (taskId, memberDocId) => {
         try {
             await fetchSprint(id);  

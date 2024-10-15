@@ -26,8 +26,6 @@ const Sprint = () => {
     const [sprintName, setName] = useState("");
     const [sprintStart, setStart] = useState("");
     const [sprintEnd, setEnd] = useState("");
-    const [sprintTasks, setSprintTasks] = useState(null);
-    const [sprintActive, setSprintActive] = useState(false)
     const [isListView, setIsListView] = useState(true);
     const navigate = useNavigate();
     const param = useParams();

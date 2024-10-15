@@ -4,7 +4,7 @@ import { db } from '../firebase.js';
 import './TaskInfo.css'
 
 const TaskInfo = ({task, onClose}) => {
-
+    // Function to allow modal to persist
     const handleModalClick = (event) => {
         event.stopPropagation();
       };
