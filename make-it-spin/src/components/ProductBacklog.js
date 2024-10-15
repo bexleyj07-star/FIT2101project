@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { collection, getDocs, addDoc,deleteDoc, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase'; 
 import './ProductBacklog.css';
+import { FaEdit, FaTrashAlt } from 'react-icons/fa';
 
 const ProductBacklog = () => {
   const [tasks, setTasks] = useState([]);
@@ -293,8 +294,8 @@ const ProductBacklog = () => {
           </div>
         )}
         <div className="task-buttons">
-        <button onClick={() => handelEdit(task)}>Edit</button>
-        <button onClick={() => handelDelete(task)}>Delete</button>
+        <button onClick={() => handelEdit(task)}><FaTrashAlt /> </button>
+        <button onClick={() => handelDelete(task)}><FaEdit /> </button>
       </div>
       </div>
     );

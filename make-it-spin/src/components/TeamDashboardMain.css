@@ -1,7 +1,11 @@
+body{
+    background: linear-gradient(135deg, #4facfe, #b69efe);
+    overflow-y: auto;
+}
 table {
     border-collapse: collapse;
     font-family: sans-serif;
-    font-size: 14px;
+    font-size: 0.8em;
     letter-spacing: 1px;
     max-width: fit-content;
     margin-left: auto;
