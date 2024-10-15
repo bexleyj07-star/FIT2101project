@@ -194,9 +194,12 @@ function ListMembers(){
     )
 }
 
+// card view for each member
 function CardViewMember({member}){
+    // popup state
     const [popup,setPopup] = useState(false);
 
+    // handling closing and opening pop up
     const handleOnClick = () =>{
         if (!popup){
             setPopup(true);
@@ -215,7 +218,7 @@ function CardViewMember({member}){
                     {member.getEmail()}
                 </span> 
                 <span className="spanItem" id="spanHours">
-                    {member.getTotal() / days}
+                    {(member.getTotal() / days).toFixed(2)}
                 </span>
             </div>
             <button className="buttonFragment" onClick={handleOnClick}>
@@ -228,6 +231,7 @@ function CardViewMember({member}){
     )
 }
 
+// pop up component to display bar chart
 function Popup({handleOnClick, member}){
     return(<>
         <div className="background" onClick={() => handleOnClick()}></div>
@@ -241,11 +245,13 @@ function Popup({handleOnClick, member}){
     </>)
 }
 
+// bar chart component
 function BarChart({member}){
-    console.log(member);
+    // array for x and y axis
     const dates = []
     const hours = []
 
+    // formatting data for chart
     const data = {
         labels: dates,
         datasets: [
@@ -259,6 +265,7 @@ function BarChart({member}){
         ]
     }
 
+    // format options for chart
     const options = {
         plugins:{
             title:{
@@ -282,6 +289,7 @@ function BarChart({member}){
         }
     }
 
+    // adding to x and y arrays 
     const addToArray = (value,key,map) => {
         hours.push(value[1]);
         const dateString = value[0].toDateString();
@@ -290,10 +298,8 @@ function BarChart({member}){
 
     const worklog = member.getWorklog();
     
+    // for each item add to array
     worklog.forEach(addToArray);
-
-    console.log(worklog);
-    console.log(hours);
 
     return (
         <Bar
