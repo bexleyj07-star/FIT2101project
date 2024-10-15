@@ -154,7 +154,7 @@ function TeamDashboardMain({start_date, end_date}) {
 // section displaying team members
 function TeamMembers(){
     return(
-        <div>
+        <div className="listMembersContainer">
             <h1>
             Member List    
             </h1>
@@ -166,7 +166,7 @@ function TeamMembers(){
 // section displaying list members
 function ListMembers(){
     return( 
-        <ul>
+        <ul className="listMembers">
             {Array.from(member_map).map(([key, value]) => {
                 return <CardViewMember member={value}/>
             })}
@@ -176,15 +176,9 @@ function ListMembers(){
 
 function CardViewMember({member}){
     return(
-        <li className="teamdashmember" key={member.getEmail()}>
-            <div className="nameFragment">
-                {member.getName()}
-            </div>
-            <div className="emailFragment">
-                {member.getEmail()}
-            </div>
-            <div className="hoursFragment">
-                {member.getTotal() / days}
+        <li className="teamDashMember" key={member.getEmail()}>
+            <div className="teamDashMemberDetails">
+                <span>{member.getName()}</span> <span>{member.getEmail()}</span> <span>{member.getTotal() / days}</span>
             </div>
             <button className="buttonFragment">
                 View Graph
