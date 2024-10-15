@@ -91,7 +91,7 @@ async function LoadData({start_date, end_date}) {
         new_member.setWorklog(worklog);
 
         // push object into map with email as key (primary key)
-        member_map.set(member_email,new_member);
+        member_map.set(member_name,new_member);
         });
 
     snapshot_worklog.forEach((doc) => {
@@ -104,9 +104,9 @@ async function LoadData({start_date, end_date}) {
             };
 
             // retrieve attributes into constants
-            const log_email = doc.data().user_email;
+            const log_name = doc.data().user_name;
 
-            if (!(member_map.has(log_email))){
+            if (!(member_map.has(log_name))){
                 return; 
             }
 
@@ -114,7 +114,7 @@ async function LoadData({start_date, end_date}) {
             const log_hours = Number(doc.data().hours); 
             
             // add hours to total hours worked
-            const member1 = member_map.get(log_email);
+            const member1 = member_map.get(log_name);
             member1.addTotal(log_hours);
 
             // get worklog
@@ -154,7 +154,7 @@ function TeamDashboardMain({start_date, end_date}) {
 // section displaying team members
 function TeamMembers(){
     return(
-        <div>
+        <div className="listMembersContainer">
             <h1>
             Member List    
             </h1>
@@ -166,7 +166,7 @@ function TeamMembers(){
 // section displaying list members
 function ListMembers(){
     return( 
-        <ul>
+        <ul className="listMembers">
             {Array.from(member_map).map(([key, value]) => {
                 return <CardViewMember member={value}/>
             })}
@@ -176,15 +176,9 @@ function ListMembers(){
 
 function CardViewMember({member}){
     return(
-        <li className="teamdashmember" key={member.getEmail()}>
-            <div className="nameFragment">
-                {member.getName()}
-            </div>
-            <div className="emailFragment">
-                {member.getEmail()}
-            </div>
-            <div className="hoursFragment">
-                {member.getTotal() / days}
+        <li className="teamDashMember" key={member.getEmail()}>
+            <div className="teamDashMemberDetails">
+                <span>{member.getName()}</span> <span>{member.getEmail()}</span> <span>{member.getTotal() / days}</span>
             </div>
             <button className="buttonFragment">
                 View Graph
