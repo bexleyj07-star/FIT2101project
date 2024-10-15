@@ -3,6 +3,7 @@ import "./TeamDashboardMain.css";
 
 import { collection, getDocs, query } from "firebase/firestore";
 import { db } from "../firebase.js";
+import { BarChart } from '@mui/x-charts/BarChart';
 
 // class representing a member object containing relevant information
 class Member {
@@ -11,6 +12,7 @@ class Member {
         this.name = name;
         this.email = email;
         this.total = 0;
+        this.worklog = undefined;
     }
 
     // getter method for email
@@ -31,6 +33,14 @@ class Member {
     // getter method for name
     getName() {
         return this.name;
+    }
+
+    setWorklog(worklog) {
+        this.worklog = worklog;
+    }
+
+    getWorklog() {
+        return this.worklog;
     }
 }
 // date range
@@ -58,6 +68,17 @@ async function LoadData({start_date, end_date}) {
 
     days = Math.round((end_time - start_time)/(1000 * 60 * 60 * 24)) + 1;
 
+    const generateWorklog = () => {
+        const worklog = new Map();
+
+        for (let i = 0; i < days; i++){
+            const logDate = new Date(start_time + ((1000 * 60 * 60 * 24) * (i)));
+            worklog.set(i,[logDate,0]);
+        }
+
+        return worklog;
+    }
+
     // run through members
     snapshot_members.forEach((doc) => {
         const member_name = doc.data().name;
@@ -65,6 +86,10 @@ async function LoadData({start_date, end_date}) {
 
         // create object with data
         const new_member = new Member(member_name,member_email)
+        
+        // create new worklog
+        const worklog = generateWorklog();
+        new_member.setWorklog(worklog);
 
         // push object into map with email as key (primary key)
         member_map.set(member_email,new_member);
@@ -72,7 +97,7 @@ async function LoadData({start_date, end_date}) {
 
     snapshot_worklog.forEach((doc) => {
             // retrieve date into constant
-            const log_date = Date.parse(doc.data().date);
+            const log_date = doc.data().date.toDate();
 
             // if the log date is outside of what we want, return
             if (start_date_format > log_date || end_date_format < log_date){
@@ -93,7 +118,15 @@ async function LoadData({start_date, end_date}) {
             const member1 = member_map.get(log_email);
             member1.addTotal(log_hours);
 
-            console.log(member_map);
+            // get worklog
+            const updated_log = member1.getWorklog();
+
+            // format date of worklog into day since start
+            const log_time = log_date.getTime();
+            const log_day = Math.round((log_time - start_time)/(1000 * 60 * 60 * 24));
+
+            // add formatted time to log date
+            updated_log.get(log_day)[1] += log_hours;
         });
 }
 
