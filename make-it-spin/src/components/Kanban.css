@@ -17,6 +17,39 @@
     margin: 10px;
 }
 
+.hours-input{
+  width:50px;
+  margin-right:5px;
+}
+
+.log-button{
+  background-color: grey;
+  border: none;
+  color: white;
+  padding: 5px 10px; 
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem; 
+}
+
+.task-list-item {
+  cursor: pointer;
+  display: inline-block;  
+  max-width: 100px;        
+  white-space: nowrap;    
+  overflow: hidden;       
+  text-overflow: ellipsis; 
+}
+
+.task-list-item-middle {
+  cursor: pointer;
+  display: inline-block;  
+  max-width: 2000px;        
+  white-space: nowrap;    
+  overflow: hidden;       
+  text-overflow: ellipsis; 
+}
+
 .kanban-column li {
     list-style: none; 
     padding: 0;       
@@ -47,3 +80,38 @@
   height: 30px;
 }
 
+.complete-sprint-button{
+  background-color: #228B22;
+  border: none;
+  color: white;
+  padding: 5px 10px; 
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.show-chart-button{
+  background-color: grey;
+  border: none;
+  color: white;
+  padding: 5px 10px; 
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem; 
+  margin-left: 20px;
+}
+
+.team-select{
+  appearance: none; 
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 10px 15px;
+  font-size: 16px;
+  color: #333;
+  outline: none;
+  width: 180px; 
+  height: 40px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  margin-left: 10px;
+}

@@ -21,7 +21,8 @@ const TaskModal = ({ sprint, onClose }) => {
         AssignedTeamMembers: doc.data().AssignedTeamMembers,
         StoryPoints: doc.data().StoryPoints,
         Tags: doc.data().Tags,
-        Priority: doc.data().Priority
+        Priority: doc.data().Priority,
+        Name: doc.data().Name
 
       }));
       setAvailableTasks(tasksList); // sets the available tasks to match those in firestore
@@ -90,7 +91,7 @@ const TaskModal = ({ sprint, onClose }) => {
             <ul className='no-bullets'>
               {availableTasks.map(task => (
                 <li key={task.id} className='task-item'>
-                  {task.Description} - {task.StoryPoints} points 
+                  {task.Name} - {task.StoryPoints} points 
                   <button className = "assign-button" onClick={() => allocateTask(task)}>+</button>
                 </li>
               ))}
@@ -100,7 +101,7 @@ const TaskModal = ({ sprint, onClose }) => {
             <h3>Assigned Tasks</h3>
             <ul className='no-bullets'>
               {assignedTasks.map(task => (
-                <li key={task.id} className='task-item'>{task.Description} - {task.StoryPoints} points </li>
+                <li key={task.id} className='task-item'>{task.Name} - {task.StoryPoints} points </li>
               ))}
             </ul>
           </div>
