@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { collection, getDocs, addDoc, deleteDoc, doc, updateDoc } from "firebase/firestore"; 
 import { db } from '../firebase'; 
 import './TeamMemberPageStyles.css';
+import { FaEdit, FaTrashAlt } from 'react-icons/fa';
 
 const TeamMemberPage = () => {
     const [members, setMembers] = useState([]);
@@ -131,13 +132,13 @@ const TeamMemberPage = () => {
                                 className="editButton" 
                                 onClick={() => startEditingMember(member)}
                             >
-                                Edit
+                                <FaEdit /> 
                             </button>
                             <button 
                                 className="deleteButtonTeam" 
                                 onClick={() => deleteMember(member.id)}
                             >
-                                Delete
+                                <FaTrashAlt />  
                             </button>
                         </li>
                     ))}
