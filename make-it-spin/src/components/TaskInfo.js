@@ -17,7 +17,16 @@ const TaskInfo = ({task, onClose}) => {
                     <li>
                     <strong>Description:</strong> {task.Description} <br />
                     <strong>Bug/Story:</strong> {task.BugStory} <br />
-                    <strong>Story Points:</strong> {task.StoryPoints}
+                    <strong>Story Points:</strong> {task.StoryPoints}<br/>
+                    <strong>History:</strong>
+                    <ul>
+                        {task.MemberHistory && task.MemberHistory.length > 0 ? (
+                            task.MemberHistory.map((entry, index) => (
+                                <li key={index}>
+                                    {entry.name} - {entry.date}
+                                </li> )) ) : (
+                                     <li>No member history available</li>)}
+                    </ul>
                     </li>
                 </ul>
                 <button className="close-button" onClick={onClose}>
