@@ -26,7 +26,7 @@ const ChangePassword = ({ userId }) => {
           const storedPassword = docSnapshot.data().password;
           setCurrentPassword(storedPassword);
         } else {
-          setError('User not found in Firestore.');
+          setError('Cannot change password as Admin');
         }
       } catch (error) {
         setError('Error fetching user information.');
