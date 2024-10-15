@@ -3,7 +3,6 @@ import "./TeamDashboardMain.css";
 
 import { collection, getDocs, query } from "firebase/firestore";
 import { db } from "../firebase.js";
-import { BarChart } from '@mui/x-charts/BarChart';
 
 // class representing a member object containing relevant information
 class Member {
