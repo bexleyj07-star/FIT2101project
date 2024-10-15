@@ -14,19 +14,21 @@ const Burndown = ({ sprint }) => {
         }
     }, [sprint]);
 
+    // Function that generates the data to be displayed on the burndown chart
     const generateBurndownData = (sprint) => {   
         const sprintTasks = sprint.sprintTasks;
         const sprintStart = sprint.sprintStart;
         const sprintEnd = sprint.sprintEnd;
 
-        const startDate = new Date(sprintStart);
-        const endDate = new Date(sprintEnd);
+        const startDate = new Date(sprintStart); // convert to date object
+        const endDate = new Date(sprintEnd); // convert to date object
 
+        // for verification
         console.log(startDate)
         console.log(endDate)
 
-        const totalDays = differenceInDays(endDate, startDate) + 1;
-        const tasksRemainingPerDay = new Array(totalDays).fill(sprintTasks.length);
+        const totalDays = differenceInDays(endDate, startDate) + 1; // total number of days that the sprint is going for
+        const tasksRemainingPerDay = new Array(totalDays).fill(sprintTasks.length); // fills up each element with the number of tasks
 
         const completedTasks = sprintTasks
             // filtering tasks to just have the completed ones
@@ -43,7 +45,7 @@ const Burndown = ({ sprint }) => {
             // getting the seconds for the date
             const seconds = task.DateCompleted.seconds;
             const completionDate = new Date(seconds*1000); 
-            const daysFromStart = differenceInDays(completionDate, startDate); // 
+            const daysFromStart = differenceInDays(completionDate, startDate); // days after start that the task was completed
 
             for (let i = daysFromStart; i < totalDays; i++) {
                 tasksRemainingPerDay[i]--;
