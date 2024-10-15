@@ -1,8 +1,13 @@
 import React, { useEffect, useState } from "react";
 import "./TeamDashboardMain.css";
 
+import { Chart as ChartJS, Title } from 'chart.js'; 
+import { Bar } from 'react-chartjs-2';
+
 import { collection, getDocs, query } from "firebase/firestore";
 import { db } from "../firebase.js";
+
+ChartJS.register(Title)
 
 // class representing a member object containing relevant information
 class Member {
@@ -48,6 +53,7 @@ var days;
 // member map
 var member_map = new Map();
 
+// function to load data before rendering
 async function LoadData({start_date, end_date}) {
     // snapshot all members
     const query_members = getDocs(query(collection(db, 'team_members')));
@@ -62,14 +68,17 @@ async function LoadData({start_date, end_date}) {
     const end_date_format = new Date(end_date);
     const start_date_format = new Date(start_date);
 
+    // time in milliseconds since epoch
     const end_time = end_date_format.getTime();
     const start_time = start_date_format.getTime();
 
     days = Math.round((end_time - start_time)/(1000 * 60 * 60 * 24)) + 1;
 
+    // generate a map for worklog
     const generateWorklog = () => {
         const worklog = new Map();
 
+        // create keys equal to number of days of period
         for (let i = 0; i < days; i++){
             const logDate = new Date(start_time + ((1000 * 60 * 60 * 24) * (i)));
             worklog.set(i,[logDate,0]);
@@ -94,6 +103,7 @@ async function LoadData({start_date, end_date}) {
         member_map.set(member_name,new_member);
         });
 
+    // run through worklogs
     snapshot_worklog.forEach((doc) => {
             // retrieve date into constant
             const log_date = doc.data().date.toDate();
@@ -106,6 +116,7 @@ async function LoadData({start_date, end_date}) {
             // retrieve attributes into constants
             const log_name = doc.data().user_name;
 
+            // check if member in map
             if (!(member_map.has(log_name))){
                 return; 
             }
@@ -133,10 +144,12 @@ async function LoadData({start_date, end_date}) {
 function TeamDashboardMain({start_date, end_date}) {
     const [loading, setLoading] = useState(true);
 
+    // run before render
     useEffect(() => {
         LoadData({start_date,end_date}).then(() => setLoading(false));
     }, [start_date,end_date]);
 
+    // while loading
     if (loading) {
         return <div>Loading</div>
     }
@@ -167,6 +180,13 @@ function TeamMembers(){
 function ListMembers(){
     return( 
         <ul className="listMembers">
+            <li className="teamDashMember">
+                <div className="teamDashMemberDetails">
+                    <span className="spanItem" id="headerName">Name</span>
+                    <span className="spanItem" id="headerEmail">Email</span>
+                    <span className="spanItem" id="headerHours">Avg Hours Worked</span>
+                </div>
+            </li>
             {Array.from(member_map).map(([key, value]) => {
                 return <CardViewMember member={value}/>
             })}
@@ -175,20 +195,112 @@ function ListMembers(){
 }
 
 function CardViewMember({member}){
+    const [popup,setPopup] = useState(false);
+
+    const handleOnClick = () =>{
+        if (!popup){
+            setPopup(true);
+        } else {
+            setPopup(false);
+        }
+    }
+
     return(
         <li className="teamDashMember" key={member.getEmail()}>
             <div className="teamDashMemberDetails">
-                <span>{member.getName()}</span> <span>{member.getEmail()}</span> <span>{member.getTotal() / days}</span>
+                <span className="spanItem" id="spanName">
+                    {member.getName()}
+                </span>
+                <span className="spanItem" id="spanEmail">
+                    {member.getEmail()}
+                </span> 
+                <span className="spanItem" id="spanHours">
+                    {member.getTotal() / days}
+                </span>
             </div>
-            <button className="buttonFragment">
+            <button className="buttonFragment" onClick={handleOnClick}>
                 View Graph
             </button>
+            {
+                popup && <Popup handleOnClick={handleOnClick} member={member}></Popup>
+            }
         </li>
     )
 }
 
-function Popup(){
+function Popup({handleOnClick, member}){
+    return(<>
+        <div className="background" onClick={() => handleOnClick()}></div>
+        <div className="centreDiv">
+            <div className="popup">
+                <div className="bargraph">
+                    <BarChart member={member}></BarChart>
+                </div>
+            </div>
+        </div>
+    </>)
+}
 
+function BarChart({member}){
+    console.log(member);
+    const dates = []
+    const hours = []
+
+    const data = {
+        labels: dates,
+        datasets: [
+            {
+                label: 'Hours worked on day',
+                data: hours,
+                backgroundColor: 'aqua',
+                borderColor: 'black',
+                borderWidth: 1,
+            }
+        ]
+    }
+
+    const options = {
+        plugins:{
+            title:{
+                display:true,
+                text:'Hours Worked for ' + member.getName(),
+            }
+        },
+        scales:{
+            y: {
+                title: {
+                    text: 'Hours logged',
+                    display: true,
+                },
+            },
+            x: {
+                title: {
+                    text: 'Date logged',
+                    display: true,
+                },
+            }
+        }
+    }
+
+    const addToArray = (value,key,map) => {
+        hours.push(value[1]);
+        const dateString = value[0].toDateString();
+        dates.push(dateString.slice(4));
+    }
+
+    const worklog = member.getWorklog();
+    
+    worklog.forEach(addToArray);
+
+    console.log(worklog);
+    console.log(hours);
+
+    return (
+        <Bar
+            data={data}
+            options={options}
+        />
+    )
 }
 
 export default TeamDashboardMain;
