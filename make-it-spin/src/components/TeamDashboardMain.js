@@ -48,6 +48,7 @@ var days;
 // member map
 var member_map = new Map();
 
+// function to load data before rendering
 async function LoadData({start_date, end_date}) {
     // snapshot all members
     const query_members = getDocs(query(collection(db, 'team_members')));
@@ -62,14 +63,17 @@ async function LoadData({start_date, end_date}) {
     const end_date_format = new Date(end_date);
     const start_date_format = new Date(start_date);
 
+    // time in milliseconds since epoch
     const end_time = end_date_format.getTime();
     const start_time = start_date_format.getTime();
 
     days = Math.round((end_time - start_time)/(1000 * 60 * 60 * 24)) + 1;
 
+    // generate a map for worklog
     const generateWorklog = () => {
         const worklog = new Map();
 
+        // create keys equal to number of days of period
         for (let i = 0; i < days; i++){
             const logDate = new Date(start_time + ((1000 * 60 * 60 * 24) * (i)));
             worklog.set(i,[logDate,0]);
@@ -94,6 +98,7 @@ async function LoadData({start_date, end_date}) {
         member_map.set(member_name,new_member);
         });
 
+    // run through worklogs
     snapshot_worklog.forEach((doc) => {
             // retrieve date into constant
             const log_date = doc.data().date.toDate();
@@ -106,6 +111,7 @@ async function LoadData({start_date, end_date}) {
             // retrieve attributes into constants
             const log_name = doc.data().user_name;
 
+            // check if member in map
             if (!(member_map.has(log_name))){
                 return; 
             }
@@ -133,10 +139,12 @@ async function LoadData({start_date, end_date}) {
 function TeamDashboardMain({start_date, end_date}) {
     const [loading, setLoading] = useState(true);
 
+    // run before render
     useEffect(() => {
         LoadData({start_date,end_date}).then(() => setLoading(false));
     }, [start_date,end_date]);
 
+    // while loading
     if (loading) {
         return <div>Loading</div>
     }
