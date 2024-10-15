@@ -4,6 +4,7 @@ import { db } from '../firebase';
 import './ProductBacklog.css';
 import { FaEdit, FaTrashAlt } from 'react-icons/fa';
 
+// This sets up the various states needed to handle different functionality
 const ProductBacklog = () => {
   const [tasks, setTasks] = useState([]);
   const [viewMode, setViewMode] = useState("list");
@@ -31,6 +32,7 @@ const ProductBacklog = () => {
       setTasks(taskList);
     };
 
+    //This grabs the list of current team members to store for the team member selection
     const fetchTeamMembers = async () => {
       const teamMembersCollection = collection(db, "team_members");
       const teamMembersSnapshot = await getDocs(teamMembersCollection);
@@ -45,6 +47,7 @@ const ProductBacklog = () => {
   }, []);
 
 
+  //sets the state for a new form
   const [showForm, setShowForm] = useState(false);
   const [newTask, setNewTask] = useState({
     Name: "",
@@ -64,6 +67,7 @@ const ProductBacklog = () => {
     setErrors({...errors, [e.target.name]: ''});
   };
 
+  //Handles the logic for the input validation
   const validation = () => {
     const newErrors = {};
     if (!newTask.Name) newErrors.Name = 'Task name is required';
@@ -83,6 +87,7 @@ const ProductBacklog = () => {
     return Object.keys(newErrors).length === 0;
   };
 
+  //Collectivly this part takes the data from the input fields and saves a new task in the database
   const addNewItem = async () => {
     if (!validation()) {
       return;
@@ -141,7 +146,7 @@ const ProductBacklog = () => {
     }
   };
 
-  
+  //handles the deletion of tasks
   const handelDelete = async (task) => {
     const taskDocRef = doc(db, "available_tasks", task.id);
     await deleteDoc(taskDocRef); 
@@ -173,7 +178,7 @@ const ProductBacklog = () => {
     setShowForm(true);
   };
 
-  // updates a task to fire base
+  // updates a task to fire base based on the modifications you made
   const handleEditSubmit = async () => {
     if (!editTaskId) {
       return;
@@ -228,6 +233,7 @@ const ProductBacklog = () => {
     
   };
 
+  //the logic to handle the reversal of the sorted tasks
   const handleSortChange = (sortKey) => {
     if (sortOption === sortKey) {
       setIsSortReversed(!isSortReversed);
@@ -237,6 +243,7 @@ const ProductBacklog = () => {
     }
   };
 
+  //the logic used to actually sort the tasks into the lists needed to display them in their sorted forms
   const sortTasks = (tasks) => {
     if (!sortOption) return tasks; 
 
@@ -257,6 +264,7 @@ const ProductBacklog = () => {
     return (filterTag === '' || task.Tags === filterTag);
   });
 
+  //handles the presentation of tasks
   const TaskCard = ({ task }) => {
     const [isOpen, setIsOpen] = useState(false); 
     return (
@@ -281,7 +289,6 @@ const ProductBacklog = () => {
         </div>
     );
   };
-
   const Task = ({ task }) => {
     const [isOpen, setIsOpen] = useState(false);
 
@@ -308,12 +315,17 @@ const ProductBacklog = () => {
   };
 
   return (
+    //Handles the presentation of the page 
+    //Lines 323-328 handle the presentation of the top of the page
+    //Lines 329-434 handles how the page should look when youve clicked to add a task
+    //Lines 435-456 handles showing the tasks when they're in list format
+    //Lines 456-476 handles showing the tasks when in kanban format
     <div className="ProductBacklog">
       <h1>Product Backlog</h1>
-      <button onClick={toggleForm}>
+      <button onClick={toggleForm}> 
         {showForm ? "Cancel" : "Add New Task"}
       </button>
-
+      
       <button onClick={toggleViewMode}>
         Switch to {viewMode === 'list' ? 'Card View' : 'List View'}
       </button>
