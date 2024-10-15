@@ -1,6 +1,10 @@
 .ProductBacklog {
     font-family: Arial, sans-serif;
     padding: 20px;
+    height: 100vh;  
+    background: linear-gradient(135deg, #4facfe, #b69efe);
+    overflow-y: auto;
+    
   }
   
   button {
@@ -16,6 +20,19 @@
     background-color: #0056b3;
   }
   
+  select {
+    background-color: #007bff; 
+    color: white; 
+    padding: 10px; 
+    border: none; 
+    font-size: 0.8em;
+    cursor: pointer;
+  }
+
+  select:hover {
+    background-color: #0056b3; 
+  }
+
   .task-form {
     display: flex;
     flex-direction: column;
@@ -27,7 +44,7 @@
   .task-form textarea {
     margin-bottom: 10px;
     padding: 8px;
-    font-size: 16px;
+    font-size: 0.8em;
   }
   
   .task {
@@ -43,6 +60,49 @@
   
   .task-details {
     margin-top: 10px;
-    font-size: 14px;
+    font-size: 0.8em;
     color: #555;
   }
+
+  .kanban-board {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  
+  .card {
+    background-color: #fff; 
+    padding: 10px;
+    margin: 10px;
+    border: 2px solid #ddd;
+    border-radius: 4px;
+    box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.1);
+    width: 250px;
+    cursor: pointer;
+  }
+
+
+
+  .card-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  
+  .task-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .task-button {
+    background-color: #ccc;
+    color: black;
+    border: 1px solid #999;
+    border-radius: 3px;
+    padding: 5px 10px;
+  }
+
+
+  

@@ -20,7 +20,7 @@ function EnterDateRange() {
 
     // set boundary dates
     const boundary_date = new Date('2024-06-01T00:00:00');
-    const curr_date = Date.now();
+    const curr_date = new Date().setHours(23,59,59,999);
 
     // handle date from form
     function handleDate(e){

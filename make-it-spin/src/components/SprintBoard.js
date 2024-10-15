@@ -2,9 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { collection, addDoc, doc, deleteDoc, getDocs, updateDoc} from 'firebase/firestore'; 
 import { db } from '../firebase.js'
 import { useNavigate } from 'react-router-dom';
-import './SprintBoard.css';
+import './Sprintboard.css';
 import { useParams } from 'react-router-dom';
 import TaskModal from './TaskModal';
+import { FaEye, FaTrashAlt } from 'react-icons/fa'; 
 
 
 
@@ -32,18 +33,19 @@ const Sprint = () => {
     const param = useParams();
 
     // function to show sprint items when in list view 
-    const SprintListItem = ({ sprint, onDelete, onView, onChange}) => {
+    const SprintListItem = ({ sprint, onDelete, onView, onChange }) => {
         const [isModalOpen, setIsModalOpen] = useState(false);
         return (
             <div className="sprint-item">
                 <div className="sprint-details">
                     <h3 className="sprint-name">{sprint.name}</h3>
-                    <p className="sprint-date">{formatDate(sprint.startDate)}</p>
-                    <p className="sprint-date">{formatDate(sprint.endDate)}</p>
+                    <p className="sprint-date">{formatDate(sprint.startDate)} - {formatDate(sprint.endDate)}</p>
                 </div>
                 <div className="sprint-buttons">
                     {sprint.sprintActive || sprint.sprintCompleted ? (
-                      <button className="view-button" onClick={() => onView(sprint.id)}>View Sprint</button>
+                      <button className="view-button" onClick={() => onView(sprint.id)}>
+                        <FaEye />  {/* View Icon */}
+                      </button>
                     ) : null}
                     {!sprint.sprintActive && (
                         <button className="add-tasks-button" onClick={() => setIsModalOpen(true)}>Add Tasks</button>
@@ -51,48 +53,44 @@ const Sprint = () => {
                     {!sprint.sprintActive ? (
                         <button className="start-sprint-button-list" onClick={() => onChange(sprint.id)}>Start Sprint</button>
                     ) : null}
-                    <button className="delete-button" onClick={() => onDelete(sprint.id)}>Delete</button>
+                    <button className="delete-button" onClick={() => onDelete(sprint.id)}>
+                        <FaTrashAlt />  {/* Delete Icon */}
+                    </button>
                 </div>
-                {/* Checking if the modal is set to open, if so, display it */}
                 {isModalOpen && (
-                    <TaskModal
-                        sprint={sprint}
-                        onClose={() => setIsModalOpen(false)} 
-                    />
+                    <TaskModal sprint={sprint} onClose={() => setIsModalOpen(false)} />
                 )}
             </div>
         );
     };
 
-    // function to show sprint items when in card view, works the same way as the list item, but different CSS styling
-    const SprintCardItem = ({ sprint, onDelete, onView, onChange}) => {
+    const SprintCardItem = ({ sprint, onDelete, onView, onChange }) => {
         const [isModalOpen, setIsModalOpen] = useState(false);
-        return(
+        return (
             <div className="sprint-card">
               <h3 className="sprint-name">{sprint.name}</h3>
-              <p className="sprint-date">{formatDate(sprint.startDate)}</p> 
+              <p className="sprint-date">{formatDate(sprint.startDate)}</p>
               <p className="sprint-date">{formatDate(sprint.endDate)}</p>
               {sprint.sprintActive || sprint.sprintCompleted ? (
-                <button className = "view-button-card" onClick={() => onView(sprint.id)}>View Sprint</button>
+                <button className="view-button-card" onClick={() => onView(sprint.id)}>
+                  <FaEye />  {/* View Icon */}
+                </button>
               ) : null}
-
               {!sprint.sprintActive && (
                 <button className="add-tasks-button-card" onClick={() => setIsModalOpen(true)}>Add Tasks</button>
               )}
               {!sprint.sprintActive && (
                 <button className="start-sprint-button-card" onClick={() => onChange(sprint.id)}>Activate Sprint</button>
               )}
-              <button className="delete-button-card" onClick={() => onDelete(sprint.id)}>Delete</button>
+              <button className="delete-button-card" onClick={() => onDelete(sprint.id)}>
+                <FaTrashAlt />  {/* Delete Icon */}
+              </button>
               {isModalOpen && (
-                  <TaskModal
-                  sprint={sprint}
-                  onClose={() => setIsModalOpen(false)}
-                  />
+                <TaskModal sprint={sprint} onClose={() => setIsModalOpen(false)} />
               )}
             </div>
-          );
-    }; 
-
+        );
+    };
     // showing the sprints in list view 
     const ListView = ({ sprints, onDelete, onView, onChange }) => (
         <div className="list-view">
@@ -106,7 +104,7 @@ const Sprint = () => {
     const CardView = ({ sprints, onDelete, onView, onChange }) => (
         <div className="card-view">
           {sprints.slice().reverse().map(sprint => (
-            <div key={sprint.id} className="sprint-card">
+            <div key={sprint.id}>
                 <SprintCardItem key={sprint.id} sprint={sprint} onDelete={onDelete} onView={() => onView(sprint.id)} onChange={onChange} />
             </div>
           ))}
@@ -144,12 +142,12 @@ const Sprint = () => {
 
 
     const addSprint = async () => {
-        const today = new Date();
+        const today = new Date().setHours(0,0,0,0);
         const sprintStartDate = new Date(sprintStart);
         const sprintEndDate = new Date(sprintEnd);
         
         // Ensure sprintStart and sprintEnd are valid dates (end must be after start and both must be in the future)
-        if (sprintStartDate > today && sprintEndDate > today && sprintEndDate > sprintStartDate) {
+        if (sprintStartDate >= today && sprintEndDate > today && sprintEndDate > sprintStartDate) {
             try {
                 // adding to document to the firestore 
                 const sprintRef = await addDoc(collection(db, "sprints"), {

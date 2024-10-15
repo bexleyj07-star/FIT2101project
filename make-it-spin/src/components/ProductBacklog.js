@@ -2,10 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { collection, getDocs, addDoc,deleteDoc, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase'; 
 import './ProductBacklog.css';
+import { FaEdit, FaTrashAlt } from 'react-icons/fa';
 
 const ProductBacklog = () => {
   const [tasks, setTasks] = useState([]);
   const [viewMode, setViewMode] = useState("list");
+  const [teamMembers, setTeamMembers] = useState([]);
+  const [errors, setErrors] = useState([]);
+  const [filterTag, setFilterTags] = useState('');
+  const [sortOption, setSortOption] = useState('');
+  const [isSortReversed, setIsSortReversed] = useState(false);
+  
 
   const toggleViewMode = () => {
     setViewMode(viewMode === 'list' ? 'card' : 'list');
@@ -13,7 +20,7 @@ const ProductBacklog = () => {
 
   // This gets the data from the database as the page loads
   useEffect(() => {
-    const fetchMembers = async () => {
+    const fetchTasks = async () => {
       const taskCollection = collection(db, "available_tasks");
       const taskSnapshot = await getDocs(taskCollection);
       const taskList = taskSnapshot.docs.map((doc) => ({
@@ -23,49 +30,92 @@ const ProductBacklog = () => {
       console.log(taskList);
       setTasks(taskList);
     };
-    fetchMembers();
+
+    const fetchTeamMembers = async () => {
+      const teamMembersCollection = collection(db, "team_members");
+      const teamMembersSnapshot = await getDocs(teamMembersCollection);
+      const teamMembersList = teamMembersSnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+      setTeamMembers(teamMembersList);
+    };
+    fetchTasks();
+    fetchTeamMembers();
   }, []);
 
 
   const [showForm, setShowForm] = useState(false);
   const [newTask, setNewTask] = useState({
-    name: "",
-    tag: "",
-    priority: "medium",
-    storyPoints: 1,
-    description: "",
-    type: "story",
-    teamMembers: "",
+    Name: "",
+    Tags: "",
+    Priority: "",
+    StoryPoints: "",
+    Description: "",
+    BugStory: "",
+    AssignedTeamMembers: "",
+    Status: "not started",
+    DateCompleted: null,
+    CreationDate: '',
   });
 
   const handleInputChange = (e) => {
     setNewTask({ ...newTask, [e.target.name]: e.target.value });
+    setErrors({...errors, [e.target.name]: ''});
   };
 
- 
+  const validation = () => {
+    const newErrors = {};
+    if (!newTask.Name) newErrors.Name = 'Task name is required';
+    if (!newTask.Tags) newErrors.Tags = 'Tag selection is required';
+    if (!newTask.Priority) newErrors.Priority = 'Priority selection is required';
+    if (!newTask.Description) newErrors.Description = 'Task Description is Required';
+    if (!newTask.BugStory) newErrors.BugStory = 'Select if Task is a Bug or Story *Required';
+    if (!newTask.AssignedTeamMembers) newErrors.AssignedTeamMembers = 'Team Member Selection required';
+
+    if (!newTask.StoryPoints) {
+      newErrors.StoryPoints = "Please pick a Story Point value";
+  } else if (newTask.StoryPoints < 1 || newTask.StoryPoints > 10) {
+      newErrors.StoryPoints = "Story Points must be between 1 and 10 (inclusive)";
+  }
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0;
+  };
+
   const addNewItem = async () => {
-    const strDate = new Date().toISOString();
+    if (!validation()) {
+      return;
+    }
+
+    const currentDate = new Date().toISOString();
+    
     const newItem = {
-      name: newTask.name,
-      tag: newTask.tag,
-      priority: newTask.priority,
-      storyPoints: newTask.storyPoints,
-      description: newTask.description, 
-      type: newTask.type,
-      teamMembers: newTask.teamMembers,
-      MemberHistory: [{ name: newTask.teamMembers, date: strDate }],
+      Name: newTask.Name,
+      Tags: newTask.Tags,
+      Priority: newTask.Priority,
+      StoryPoints: newTask.StoryPoints,
+      Description: newTask.Description, 
+      BugStory: newTask.BugStory,
+      AssignedTeamMembers: newTask.AssignedTeamMembers,
+      Status: newTask.Status,
+      DateCompleted: newTask.DateCompleted,
+      CreationDate: currentDate,
     };
     const docRef = await addDoc(collection(db, "available_tasks"), newItem);
     setTasks([...tasks, { id: docRef.id, ...newItem }]);
 
     setNewTask({
-      name: "",
-      tag: "",
-      priority: "medium",
-      storyPoints: 1,
-      description: "",
-      type: "story",
-      teamMembers: "",
+      Name: "",
+      Tags: "",
+      Priority: "",
+      StoryPoints: "",
+      Description: "",
+      BugStory: "",
+      AssignedTeamMembers: "",
+      Status: "not started",
+      DateCompleted: null,
+      CreationDate: '',
     });
 
     setShowForm(false);
@@ -75,21 +125,25 @@ const ProductBacklog = () => {
     setShowForm(!showForm);
     if (!showForm) {
       setNewTask({
-        name: '',
-        tag: '',
-        priority: 'medium',
-        storyPoints: 1,
-        description: '',
-        type: 'story',
-        teamMembers: '',
+        Name: '',
+        Tags: '',
+        Priority: '',
+        StoryPoints: '',
+        Description: '',
+        BugStory: '',
+        AssignedTeamMembers: '',
+        Status: 'not started',
+        DateCompleted: null,
       });
+      setErrors({});
       setIsEditing(false); 
     }
   };
 
   
   const handelDelete = async (task) => {
-    await deleteDoc(doc(db, "available_tasks", task.id)); 
+    const taskDocRef = doc(db, "available_tasks", task.id);
+    await deleteDoc(taskDocRef); 
     setTasks((prevTasks) => prevTasks.filter(item => item.id !== task.id));
   };
 
@@ -101,13 +155,15 @@ const ProductBacklog = () => {
   //edited task
   const handelEdit = (task) => {
     setNewTask({
-      name: task.name,
-      tag: task.tag,
-      priority: task.priority,
-      storyPoints: task.storyPoints,
-      description: task.description,
-      type: task.type,
-      teamMembers: task.teamMembers,
+      Name: task.Name,
+      Tags: task.Tags,
+      Priority: task.Priority,
+      StoryPoints: task.StoryPoints,
+      Description: task.Description,
+      BugStory: task.BugStory,
+      AssignedTeamMembers: task.AssignedTeamMembers,
+      Status: task.Status,
+      DateCompleted: task.DateCompleted,
     });
 
     
@@ -119,23 +175,24 @@ const ProductBacklog = () => {
   // updates a task to fire base
   const handleEditSubmit = async () => {
     if (!editTaskId) {
-      console.log("No task ID");
       return;
     }
-    const strDate = new Date().toISOString(); 
-    const editedTask = tasks.find(task => task.id === editTaskId);
-    
+
+    if (!validation()) {
+      return;
+    }
+
     const updatedTask = {
-      name: newTask.name,
-      description: newTask.description,
-      type: newTask.type,
-      storyPoints: newTask.storyPoints,
-      tag: newTask.tag,
-      priority: newTask.priority,
-      teamMembers: newTask.teamMembers,
-      MemberHistory: editedTask.MemberHistory 
-      ? [...editedTask.MemberHistory, { name: newTask.teamMembers, date: strDate }]
-      : [{ name: newTask.teamMembers, date: strDate }],
+      Name: newTask.Name,
+      Description: newTask.Description,
+      BugStory: newTask.BugStory,
+      StoryPoints: newTask.StoryPoints,
+      Tags: newTask.Tags,
+      Priority: newTask.Priority,
+      AssignedTeamMembers: newTask.AssignedTeamMembers,
+      Status: newTask.Status,
+      DateCompleted: newTask.DateCompleted,
+      CreationDate: tasks.find(task => task.id === editTaskId).CreationDate,
     };
     const docRef = doc(db, "available_tasks", editTaskId);
 
@@ -147,13 +204,16 @@ const ProductBacklog = () => {
       )
     );
       setNewTask({
-      name: "",
-      tag: "",
-      priority: "medium",
-      storyPoints: 1,
-      description: "",
-      type: "story",
-      teamMembers: "",
+      Name: "",
+      Tags: "",
+      Priority: "",
+      StoryPoints: "",
+      Description: "",
+      BugStory: "",
+      AssignedTeamMembers: "",
+      Status: "not started",
+      DateCompleted: null,
+      CreationDate: '', 
     });
 
     setShowForm(false);
@@ -162,60 +222,87 @@ const ProductBacklog = () => {
     
   };
 
+  const handleSortChange = (sortKey) => {
+    if (sortOption === sortKey) {
+      setIsSortReversed(!isSortReversed);
+    } else {
+      setSortOption(sortKey);
+      setIsSortReversed(false); 
+    }
+  };
+
+  const sortTasks = (tasks) => {
+    if (!sortOption) return tasks; 
+
+    const sortedTasks = [...tasks].sort((a,b) => {
+      if (sortOption === 'Priority') {
+        const priorityOrder = { high: 1, medium: 2, low: 3 };
+        return priorityOrder[a.Priority] - priorityOrder[b.Priority];
+      } else if (sortOption === 'CreationDate') {
+        return new Date(a.CreationDate) - new Date(b.CreationDate);
+      }
+      return 0;
+    });
+    return isSortReversed ? sortedTasks.reverse() : sortedTasks;
+  };
+
+
+  const filteredTasks = tasks.filter(task => {
+    return (filterTag === '' || task.Tags === filterTag);
+  });
 
   const TaskCard = ({ task }) => {
     const [isOpen, setIsOpen] = useState(false); 
     return (
-      <div style={styles.card}
+      <div className="card"
       onClick={() =>setIsOpen(!isOpen)}
       >
-        <div style={styles.cardButtons}>
+        <div className="card-buttons">
           <button onClick={()=>handelEdit(task)}>Edit</button>
           <button onClick={() => handelDelete(task)}>Delete</button>
         </div>
-        <h4>{task.name}</h4>
-        <p>Tag: {task.tag}</p>
-        <p>Story Points: {task.storyPoints}</p>
-        <p>Priority: {task.priority}</p>
+        <h4>{task.Name}</h4>
+        <p>Tags: {task.Tags}</p>
+        <p>Story Points: {task.StoryPoints}</p>
+        <p>Priority: {task.Priority}</p>
         {isOpen && (  
             <div className="task-details">
-            <p>Description: {task.description}</p>
-            <p>Type: {task.type}</p>
-            <p>Team Members: {task.teamMembers}</p>
+            <p>Description: {task.Description}</p>
+            <p>BugStory: {task.BugStory}</p>
+            <p>Team Members: {task.AssignedTeamMembers}</p>
           </div>
         )}
         </div>
     );
   };
-
 
   const Task = ({ task }) => {
     const [isOpen, setIsOpen] = useState(false);
 
     return (
       <div className="task" onClick={() => setIsOpen(!isOpen)}>
-        <h3>{task.name}</h3>
-        <p>Tag: {task.tag}</p>
-        <p>Priority: {task.priority}</p>
-        <p>Story Points: {task.storyPoints}</p>
+        <h3>{task.Name}</h3>
+        <p>Tags: {task.Tags}</p>
+        <p>Priority: {task.Priority}</p>
+        <p>Story Points: {task.StoryPoints}</p>
 
         {isOpen && (
           <div className="task-details">
-            <p>Description: {task.description}</p>
-            <p>Type: {task.type}</p>
-            <p>Assigned Team Members: {task.teamMembers}</p>
+            <p>Description: {task.Description}</p>
+            <p>BugStory: {task.BugStory}</p>
+            <p>Assigned Team Members: {task.AssignedTeamMembers}</p>
           </div>
         )}
-        <div style={styles.task_buttons}>
-        <button onClick={() => handelEdit(task)}>Edit</button>
-        <button onClick={() => handelDelete(task)}>Delete</button>
+        <div className="task-buttons">
+        <button onClick={() => handelEdit(task)}><FaTrashAlt /> </button>
+        <button onClick={() => handelDelete(task)}><FaEdit /> </button>
       </div>
       </div>
     );
   };
 
   return (
-    <div className="App">
+    <div className="ProductBacklog">
       <h1>Product Backlog</h1>
       <button onClick={toggleForm}>
         {showForm ? "Cancel" : "Add New Task"}
@@ -225,16 +312,38 @@ const ProductBacklog = () => {
         Switch to {viewMode === 'list' ? 'Card View' : 'List View'}
       </button>
 
+      <select value={filterTag} onChange={(e) => setFilterTags(e.target.value)}>
+        <option value="">No Tag Filter</option>
+        <option value="Frontend">Frontend</option>
+        <option value="Backend">Backend</option>
+        <option value="API">API</option>
+        <option value="Database">Database</option>
+        <option value="Framework">Framework</option>
+        <option value="Testing">Testing</option>
+        <option value="UI">UI</option>
+        <option value="UX">UX</option>
+      </select>
+
+      <div>
+        <button onClick={() => handleSortChange('Priority')}>
+          Sort by Priority {sortOption === 'Priority' ? (isSortReversed ? '▲' : '▼') : ''}
+        </button>
+        <button onClick={() => handleSortChange('CreationDate')}>
+          Sort by the Creation Date {sortOption === 'CreationDate' ? (isSortReversed ? '▲' : '▼') : ''}
+        </button>
+      </div>
+
       {showForm && (
         <div className="task-form">
           <input
-            type="text"
-            name="name"
-            placeholder="Task Name"
-            value={newTask.name}
+            name="Name"
+            placeholder="Insert the Name for your task"
+            value={newTask.Name}
             onChange={handleInputChange}
           />
-          <select name="tag" value={newTask.tag} onChange={handleInputChange}>
+          {errors.Name && <span className='error'>{errors.Name}</span>}
+
+          <select name="Tags" value={newTask.Tags} onChange={handleInputChange}>
             <option value="">Select Tag</option>
             <option value="Frontend">Frontend</option>
             <option value="Backend">Backend</option>
@@ -245,41 +354,62 @@ const ProductBacklog = () => {
             <option value="UI">UI</option>
             <option value="UX">UX</option>
           </select>
+          {errors.Tags && <span className='error'>{errors.Tags}</span>}
+
           <select
-            name="priority"
-            value={newTask.priority}
+            name="Priority"
+            value={newTask.Priority}
             onChange={handleInputChange}
           >
+            <option value="">Select a Priority level</option>
             <option value="high">High</option>
             <option value="medium">Medium</option>
             <option value="low">Low</option>
           </select>
+          {errors.Priority && <span className='error'>{errors.Priority}</span>}
+
           <input
-            type="number"
-            name="storyPoints"
-            placeholder="Story Points"
-            value={newTask.storyPoints}
+            name="StoryPoints"
+            placeholder="Pick a Story Point value (1-10)"
+            value={newTask.StoryPoints}
             min={1}
             max={10}
             onChange={handleInputChange}
           />
+          {errors.StoryPoints && <span className='error'>{errors.StoryPoints}</span>}
+
           <textarea
-            name="description"
+            name="Description"
             placeholder="Description"
-            value={newTask.description}
+            value={newTask.Description}
             onChange={handleInputChange}
           />
-          <select name="type" value={newTask.type} onChange={handleInputChange}>
-            <option value="story">Story</option>
-            <option value="bug">Bug</option>
+          {errors.Description && <span className='error'>{errors.Description}</span>}
+
+          <select 
+            name="BugStory" 
+            value={newTask.BugStory} 
+            onChange={handleInputChange}>
+              <option value="">Is this task a Story or Bug?</option>
+              <option value="story">Story</option>
+              <option value="bug">Bug</option>
           </select>
-          <input
-            type="text"
-            name="teamMembers"
-            placeholder="Team Members (comma separated)"
-            value={newTask.teamMembers}
+          {errors.BugStory && <span className='error'>{errors.BugStory}</span>}
+
+          <select
+            name='AssignedTeamMembers'
+            value={newTask.AssignedTeamMembers}
             onChange={handleInputChange}
-          />
+          >
+            <option value="">Assign Team Member</option>
+            {teamMembers.map((member) => (
+              <option key={member.id} value={member.name}>
+                {member.name}
+              </option>
+            ))};
+          </select>
+          {errors.AssignedTeamMembers && <span className='error'>{errors.AssignedTeamMembers}</span>}
+          
           <button onClick={isEditing ? handleEditSubmit : addNewItem}>
             {isEditing ? 'Update Task' : 'Add Task'}</button>
         </div>
@@ -288,60 +418,47 @@ const ProductBacklog = () => {
       {viewMode === 'list' ? (
         <div className="task-list">
           {tasks.length > 0 ? (
-            tasks.map((task, index) => <Task key={index} task={task} />)
+            sortTasks(
+              tasks.filter(task => {
+                return (filterTag === '' || task.Tags === filterTag);
+              })
+            ).map((task, index) => <Task key={index} task={task} />)
           ) : (
             <p>No tasks available. Add a new task to get started.</p>
           )}
+
+          {tasks.filter(task => {
+            return (filterTag === '' || task.Tags === filterTag);
+          }).length === 0 && (
+            <p>
+              {filterTag && `There are no tasks associated with the tag "${filterTag}"`}
+            </p>
+          )}
         </div>
       ):(
-        <div style={styles.kanbanBoard}>
-        {tasks.length > 0 ? (
-          tasks.map((task, index) => <TaskCard key={index} task={task} />)
-        ) : (
-          <p>No tasks available. Add a new task to get started.</p>
-        )}
-      </div>
+        <div className="khanban-board">
+          {tasks.length > 0 ? (
+            sortTasks(
+              tasks.filter(task => {
+                return (filterTag === '' || task.Tags === filterTag);
+              })
+            ).map((task, index) => <TaskCard key={index} task={task} />)
+          ) : (
+            <p>No tasks available. Add a new task to get started.</p>
+          )}
+
+          {tasks.filter(task => {
+            return (filterTag === '' || task.Tags === filterTag);
+          }).length === 0 && (
+            <p>
+              {filterTag && `There are no tasks associated with the tag "${filterTag}"`}
+            </p>
+          )}
+        </div>
       )}
     </div>
   );
 };
 
-const styles = {
-  kanbanBoard: {
-    display: 'flex',
-    gap: '10px',
-    flexWrap: 'wrap', 
-  },
-  card: {
-    backgroundColor: '#fff',
-    padding: '10px',
-    margin: '10px',
-    border: '2px solid #ddd',
-    borderRadius: '4px',
-    boxShadow: '0px 0px 5px rgba(0, 0, 0, 0.1)',
-    width: '250px', 
-    cursor: 'pointer', 
-  },
-  cardButtons: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    marginBottom: '10px',
-  },
-
-  task_buttons: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: '10px',
-  },
-
-  task_button: {
-    backgroundColor: '#ccc',
-    color: 'black',
-    border: '1px solid #999',
-    borderRadius: '3px',
-    padding: '5px 10px',
-  },
-};
 
 export default ProductBacklog;
